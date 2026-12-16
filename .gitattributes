@@ -1,0 +1,11 @@
+* text=auto
+*.ps1 text eol=crlf
+*.stl binary
+*.3mf binary
+*.blend binary
+*.glb binary
+*.step binary
+*.pdf binary
+*.png binary
+*.jpg binary
+*.kicad_pcb linguist-generated

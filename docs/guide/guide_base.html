@@ -1,0 +1,788 @@
+<!doctype html><html><head><meta charset="utf-8"><title>NoteFlare · Base Station Build Guide</title><style>
+@page { size: 8.5in 11in; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: "Segoe UI", system-ui, sans-serif; color: #1e1f2b; font-size: 10pt; line-height: 1.42;
+       -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 8.5in; height: 11in; padding: 0.5in 0.6in 0.65in; position: relative; overflow: hidden;
+        break-after: page; page-break-after: always; }
+.page::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 0.16in; background: var(--c); }
+.footer { position: absolute; bottom: 0.28in; left: 0.6in; right: 0.6in; display: flex; justify-content: space-between;
+          font-size: 7.5pt; color: #8a8c99; border-top: 1px solid #e4e4ec; padding-top: 5px; }
+.kicker { font-size: 8.5pt; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: var(--c); }
+h1 { font-size: 23pt; line-height: 1.12; margin: 2px 0 6px; letter-spacing: -0.4px; }
+h2 { font-size: 12.5pt; margin: 12px 0 5px; color: #1e1f2b; }
+h2 .pill { background: var(--c); color: #fff; border-radius: 99px; padding: 1px 9px; font-size: 9pt; margin-right: 6px; }
+h3 { font-size: 10.8pt; margin: 0 0 2px; }
+p { margin: 4px 0 7px; }
+.lead { font-size: 11pt; color: #4a4c5c; margin-bottom: 10px; }
+figure { margin: 6px 0 8px; }
+figure img { width: 100%; display: block; border: 1px solid #e3e3ea; border-radius: 8px; }
+figure.svg svg { width: 100%; display: block; }
+figcaption { font-size: 8.3pt; color: #6b6d7c; margin-top: 3px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.g64 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; align-items: start; }
+.step { display: grid; grid-template-columns: 30px 1fr; gap: 10px; border: 1px solid #e3e3ea; border-radius: 10px;
+        padding: 8px 12px 6px 10px; margin: 7px 0; break-inside: avoid; background: #fff; }
+.step.hasv { grid-template-columns: 30px 1fr 2.1in; }
+.step .num { width: 28px; height: 28px; border-radius: 50%; background: var(--c); color: #fff; font-weight: 800;
+             display: flex; align-items: center; justify-content: center; font-size: 12pt; }
+.step p, .step ul { margin: 2px 0 4px; }
+.step ul { padding-left: 16px; }
+.sv svg, .sv img { width: 100%; display: block; border-radius: 6px; }
+.below { margin: 4px 0 2px; }
+.below svg, .below img { width: 100%; display: block; border-radius: 6px; }
+ul.bul { padding-left: 16px; margin: 4px 0; }
+ul.bul li { margin: 3px 0; font-size: 9.4pt; }
+.cover .t1 svg { display: block; height: 1.05in; margin-left: -4px; }
+.callout { border-radius: 8px; padding: 7px 11px; margin: 7px 0; font-size: 9.4pt; border-left: 5px solid; }
+.callout.warn { background: #fdecec; border-color: #d62728; }
+.callout.tip { background: #e9f7f0; border-color: #12a37a; }
+.callout.note { background: #eaf1fd; border-color: #1f6fd1; }
+.callout.check { background: #fff6e2; border-color: #f29d00; }
+table.t { border-collapse: collapse; width: 100%; font-size: 8.8pt; margin: 5px 0 8px; }
+table.t th { text-align: left; background: #f1f1f6; padding: 4px 6px; font-weight: 700; border-bottom: 2px solid var(--c); }
+table.t td { padding: 3.5px 6px; border-bottom: 1px solid #ececf2; vertical-align: top; }
+.wn { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; border-radius: 9px;
+      color: #fff; font-weight: 800; font-size: 8pt; padding: 0 4px; }
+.hole { font-family: Consolas, monospace; font-weight: 700; background: #f3ead2; border-radius: 4px; padding: 0 4px; }
+code, .mono { font-family: Consolas, monospace; font-size: 9pt; background: #f1f1f6; border-radius: 4px; padding: 0 4px; }
+ul.chk { list-style: none; padding: 0; margin: 4px 0; }
+ul.chk li { padding: 3px 0 3px 22px; position: relative; border-bottom: 1px dotted #e0e0e8; font-size: 9.3pt; }
+ul.chk li::before { content: ""; position: absolute; left: 2px; top: 6px; width: 11px; height: 11px; border: 1.6px solid var(--c); border-radius: 3px; }
+.tools { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 8px 0; }
+.tool { border: 1px solid #e3e3ea; border-radius: 10px; padding: 8px 6px 6px; text-align: center; font-size: 8.6pt; }
+.tool svg { width: 46px; height: 46px; }
+.tool b { display: block; font-size: 9pt; }
+.tool.opt { background: #fafafd; border-style: dashed; }
+.led { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; font-size: 9.3pt; }
+.led i { width: 13px; height: 13px; border-radius: 50%; display: inline-block; box-shadow: 0 0 6px currentColor; }
+.term { background: #161821; color: #c7f5c9; font-family: Consolas, monospace; font-size: 8.6pt; border-radius: 8px; padding: 10px 12px; line-height: 1.5; }
+.term .dim { color: #7e8394; }
+.card { border: 1px solid #e3e3ea; border-radius: 10px; padding: 10px 12px; }
+.card h3 { color: var(--c); }
+.bigq { font-size: 10pt; }
+.toc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; margin-top: 8px; }
+.toc div { display: flex; justify-content: space-between; border-bottom: 1px dotted #c9c9d6; font-size: 9.6pt; padding: 2px 0; }
+/* cover */
+.cover { background: #13131c; color: #fff; padding: 0.7in 0.7in; }
+.cover::before { display: none; }
+.cover .t1 { font-size: 46pt; font-weight: 800; letter-spacing: -1.5px; line-height: 1; margin-top: 0.35in; }
+.cover .t1 span { background: linear-gradient(90deg, #ff4f7b, #ffb84f, #4fe0a5, #4fa3ff, #b06bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cover .t2 { font-size: 16pt; color: #c9cadc; margin-top: 10px; }
+.cover .art { margin: 0.45in -0.2in 0.2in; }
+.cover .blurb { font-size: 11pt; color: #b5b7c9; max-width: 6in; }
+.cover .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.cover .chips span { border: 1px solid #3c3d52; border-radius: 99px; padding: 4px 12px; font-size: 9pt; color: #dcdcea; }
+.cover .bottom { position: absolute; bottom: 0.6in; left: 0.7in; right: 0.7in; font-size: 9pt; color: #7d7f95;
+                 display: flex; justify-content: space-between; border-top: 1px solid #2c2d3d; padding-top: 10px; }
+/* part openers */
+.opener h1 { font-size: 30pt; }
+</style></head><body><section class="page cover" style="--c:#999">
+<div style="font-size:10pt;letter-spacing:3px;color:#4fa3ff;font-weight:700">BUILD GUIDE · VERSION 1.0.1</div>
+<div class="t1"><svg viewBox="0 0 560 80" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#ff4f7b"/><stop offset=".3" stop-color="#ffb84f"/><stop offset=".55" stop-color="#4fe0a5"/><stop offset=".8" stop-color="#4fa3ff"/><stop offset="1" stop-color="#b06bff"/></linearGradient></defs>
+<text x="0" y="66" font-family="Segoe UI, sans-serif" font-weight="800" font-size="78" letter-spacing="-2" fill="url(#tg)">NoteFlare</text></svg></div>
+<div class="t2">The MIDI base station: build the box that turns your notes into light.</div>
+<div class="art" style="margin:0.35in 0 0.2in;background:#fff;border-radius:14px;padding:14px 18px"><svg viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+<rect x="10" y="30" width="170" height="90" rx="12" fill="#f3f3f7" stroke="#cfcfdc"/>
+<rect x="28" y="62" width="134" height="44" fill="#2b2b38"/>
+<rect x="28.6" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="37.6" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="46.5" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="55.4" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="64.4" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="73.3" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="82.2" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="91.2" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="100.1" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="109.0" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="118.0" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="126.9" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="135.8" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="144.8" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="153.7" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="33.4" y="62" width="7.0" height="27.3" fill="#2b2b38"/>
+<rect x="34.0" y="62" width="5.9" height="25.5" rx="0.5" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="42.4" y="62" width="7.0" height="27.3" fill="#2b2b38"/>
+<rect x="42.9" y="62" width="5.9" height="25.5" rx="0.5" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="60.2" y="62" width="7.0" height="27.3" fill="#2b2b38"/>
+<rect x="60.8" y="62" width="5.9" height="25.5" rx="0.5" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="69.2" y="62" width="7.0" height="27.3" fill="#2b2b38"/>
+<rect x="69.7" y="62" width="5.9" height="25.5" rx="0.5" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="78.1" y="62" width="7.0" height="27.3" fill="#2b2b38"/>
+<rect x="78.7" y="62" width="5.9" height="25.5" rx="0.5" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="96.0" y="62" width="7.0" height="27.3" fill="#2b2b38"/>
+<rect x="96.5" y="62" width="5.9" height="25.5" rx="0.5" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="104.9" y="62" width="7.0" height="27.3" fill="#2b2b38"/>
+<rect x="105.5" y="62" width="5.9" height="25.5" rx="0.5" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="122.8" y="62" width="7.0" height="27.3" fill="#2b2b38"/>
+<rect x="123.3" y="62" width="5.9" height="25.5" rx="0.5" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="131.7" y="62" width="7.0" height="27.3" fill="#2b2b38"/>
+<rect x="132.3" y="62" width="5.9" height="25.5" rx="0.5" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="140.6" y="62" width="7.0" height="27.3" fill="#2b2b38"/>
+<rect x="141.2" y="62" width="5.9" height="25.5" rx="0.5" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<text x="95" y="52" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1f2b">Your keyboard</text>
+<rect x="10" y="190" width="170" height="90" rx="12" fill="#f3f3f7" stroke="#cfcfdc"/>
+<rect x="55" y="215" width="80" height="44" rx="4" fill="#2d3550"/><rect x="60" y="220" width="70" height="34" fill="#5b7cff" opacity=".55"/><rect x="85" y="259" width="20" height="8" fill="#9a9aae"/><rect x="70" y="266" width="50" height="4" rx="2" fill="#9a9aae"/>
+<text x="95" y="208" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1f2b">Computer + DAW</text>
+<text x="95" y="295" text-anchor="middle" font-size="11" fill="#6b6d7c">(optional)</text>
+<rect x="275" y="95" width="170" height="110" rx="14" fill="#e8f0fd" stroke="#1f6fd1" stroke-width="2"/>
+<rect x="300" y="140" width="120" height="50" rx="6" fill="#9aa4b4"/><circle cx="318" cy="165" r="13" fill="#2e2e2e"/><circle cx="318" cy="165" r="8" fill="#555"/><rect x="392" y="155" width="20" height="10" rx="3" fill="#2e2e2e"/>
+<text x="360" y="116" text-anchor="middle" font-size="15" font-weight="700" fill="#1f6fd1">Base station</text>
+<text x="360" y="132" text-anchor="middle" font-size="10" fill="#6b6d7c">ESP32-S3-Zero</text>
+<path d="M180 85 C 230 85, 240 150, 300 160" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+<text x="196" y="62" font-size="11.5" font-weight="600" fill="#1e1f2b">MIDI cable</text>
+<text x="196" y="76" font-size="10" fill="#6b6d7c">from MIDI OUT</text>
+<path d="M180 235 C 260 235, 360 240, 360 205" fill="none" stroke="#1f6fd1" stroke-width="4" stroke-linecap="round"/>
+<text x="200" y="258" font-size="11.5" font-weight="600" fill="#1e1f2b">USB cable (power + USB MIDI)</text>
+<path d="M470 124 A26 26 0 0 1 470 176" fill="none" stroke="#e0337a" stroke-width="3.5" opacity="1.0" stroke-linecap="round" transform="translate(-14 0)"/>
+<path d="M474 106 A44 44 0 0 1 474 194" fill="none" stroke="#e0337a" stroke-width="3.5" opacity="0.75" stroke-linecap="round" transform="translate(-24 0)"/>
+<path d="M478 88 A62 62 0 0 1 478 212" fill="none" stroke="#e0337a" stroke-width="3.5" opacity="0.5" stroke-linecap="round" transform="translate(-34 0)"/>
+<text x="520" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#e0337a">ESP-NOW radio</text>
+<text x="520" y="76" text-anchor="middle" font-size="10" fill="#6b6d7c">no Wi-Fi network needed</text>
+<rect x="555" y="105" width="160" height="90" rx="12" fill="#2a2a38"/>
+<rect x="585" y="117" width="100" height="66" fill="#2b2b38"/>
+<rect x="585.5" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#ff1919"/>
+<rect x="592.1" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#ecebf2"/>
+<rect x="598.8" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#19ff19"/>
+<rect x="605.5" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#ecebf2"/>
+<rect x="612.1" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#198cff"/>
+<rect x="618.8" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#ecebf2"/>
+<rect x="625.5" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#ecebf2"/>
+<rect x="632.1" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#ecebf2"/>
+<rect x="638.8" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#ecebf2"/>
+<rect x="645.5" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#19ff19"/>
+<rect x="652.1" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#ecebf2"/>
+<rect x="658.8" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#198cff"/>
+<rect x="665.5" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#ecebf2"/>
+<rect x="672.1" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#ecebf2"/>
+<rect x="678.8" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#ecebf2"/>
+<rect x="589.1" y="117" width="5.2" height="40.9" fill="#2b2b38"/>
+<rect x="589.5" y="117" width="4.4" height="38.3" rx="0.4" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="595.7" y="117" width="5.2" height="40.9" fill="#2b2b38"/>
+<rect x="596.1" y="117" width="4.4" height="38.3" rx="0.4" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="609.1" y="117" width="5.2" height="40.9" fill="#2b2b38"/>
+<rect x="609.5" y="117" width="4.4" height="38.3" rx="0.4" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="615.7" y="117" width="5.2" height="40.9" fill="#2b2b38"/>
+<rect x="616.1" y="117" width="4.4" height="38.3" rx="0.4" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="622.4" y="117" width="5.2" height="40.9" fill="#2b2b38"/>
+<rect x="622.8" y="117" width="4.4" height="38.3" rx="0.4" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="635.7" y="117" width="5.2" height="40.9" fill="#2b2b38"/>
+<rect x="636.1" y="117" width="4.4" height="38.3" rx="0.4" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="642.4" y="117" width="5.2" height="40.9" fill="#2b2b38"/>
+<rect x="642.8" y="117" width="4.4" height="38.3" rx="0.4" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="655.7" y="117" width="5.2" height="40.9" fill="#2b2b38"/>
+<rect x="656.1" y="117" width="4.4" height="38.3" rx="0.4" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="662.4" y="117" width="5.2" height="40.9" fill="#2b2b38"/>
+<rect x="662.8" y="117" width="4.4" height="38.3" rx="0.4" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="669.1" y="117" width="5.2" height="40.9" fill="#2b2b38"/>
+<rect x="669.5" y="117" width="4.4" height="38.3" rx="0.4" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<text x="635" y="222" text-anchor="middle" font-size="15" font-weight="700" fill="#e0337a">The glasses</text>
+<text x="635" y="240" text-anchor="middle" font-size="10.5" fill="#6b6d7c">XIAO ESP32-C3 + 29 LEDs</text>
+<text x="635" y="255" text-anchor="middle" font-size="10.5" fill="#6b6d7c">own battery</text>
+</svg></div>
+<p class="blurb">NoteFlare sits next to your keyboard. It reads notes from a 5-pin MIDI cable and from your computer
+over USB, then sends them by radio to the piano glasses and over Wi-Fi to a WLED LED strip. This guide walks you
+through printing the box, soldering its one small board, flashing it and testing it, one picture at a time.</p>
+<div class="chips"><span>DIN + USB MIDI</span><span>ESP32-S3-Zero</span><span>ESP-NOW to the glasses</span><span>WLED over Wi-Fi</span><span>USB powered</span></div>
+<div class="bottom"><span>NoteFlare · Base Station Build Guide</span><span>Version 1.0.1 · December 2026</span></div>
+</section><section class="page " style="--c:#f29d00"><div class="kicker">Before you start</div><h1>Safety first</h1><p class="lead">Read this before you build, charge or switch anything on.</p><div class="grid2"><div><div class="callout warn"><b>⚠ Flashing light.</b> The LEDs are bright and can flash and change colour quickly. Flashing light can trigger seizures in people with <b>photosensitive epilepsy</b>. If you, or anyone who will see the lights, has photosensitive epilepsy or is sensitive to flashing light, don't use it. Keep the brightness low, above all near the eyes, and don't stare into the LEDs. To turn it down: on the base's settings page, <b>Wearable brightness</b> (called <b>Glasses brightness</b> on older firmware) sets every wearable and <b>Strip brightness</b> sets the WLED strip. Wearables start at full brightness, so turn them down before anyone wears them. This base has no flash limiter: the lights follow whatever the music does.</div><div class="callout warn"><b>⚠ LiPo batteries.</b> The base station has no battery: it runs from USB. The wearables it drives carry LiPo cells, and these rules are for them. Never leave a cell charging unattended, and charge it on a hard surface away from anything that burns. Don't puncture, crush, bend or heat a cell, and never short its wires. If a cell swells, gets hot or smells, stop using it, disconnect it and take it to a battery recycling point. Before the first power-up, check the battery polarity: red to +, black to −.</div></div><div><div class="callout warn"><b>⚠ Soldering and hot tools.</b> The iron tip is about 350 °C: keep it in its stand and away from cables. Solder fumes are flux smoke: use a fan or an open window. Wear safety glasses when you snip legs. Wash your hands after handling leaded solder. Unplug USB and switch any battery off before you solder.</div><div class="callout note"><b>ℹ LED costume eyewear.</b> The piano glasses are <b>LED costume eyewear, not for sun protection or driving</b>. They limit what you can see: don't drive, cycle or walk around in them.</div><div class="callout warn"><b>⚠ Small parts and children.</b> Small parts, sharp snipped legs and a lithium cell: keep the build and the finished device away from young children. <b>Ages 14+. Not a toy.</b></div><div class="callout note"><b>ℹ A hobby build.</b> This is a hobby build, not a finished product. It is <b>not certified or tested to any safety standard</b> (electrical, battery, radio/FCC or any other). You build and use it at your own risk.</div></div></div><div class="footer"><span><b style="color:#f29d00">■</b> Before you start</span><span>NoteFlare · Base Station Build Guide · v1.0.1</span><span>2</span></div></section><section class="page " style="--c:#f29d00"><div class="kicker">Before you start</div><h1>What you're building</h1><p class="lead">A small box that listens to your music and passes every note on as light.</p><figure class="svg" style=""><svg viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+<rect x="10" y="30" width="170" height="90" rx="12" fill="#f3f3f7" stroke="#cfcfdc"/>
+<rect x="28" y="62" width="134" height="44" fill="#2b2b38"/>
+<rect x="28.6" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="37.6" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="46.5" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="55.4" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="64.4" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="73.3" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="82.2" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="91.2" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="100.1" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="109.0" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="118.0" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="126.9" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="135.8" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="144.8" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="153.7" y="63.3" width="7.7" height="41.4" rx="0.7" fill="#ecebf2"/>
+<rect x="33.4" y="62" width="7.0" height="27.3" fill="#2b2b38"/>
+<rect x="34.0" y="62" width="5.9" height="25.5" rx="0.5" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="42.4" y="62" width="7.0" height="27.3" fill="#2b2b38"/>
+<rect x="42.9" y="62" width="5.9" height="25.5" rx="0.5" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="60.2" y="62" width="7.0" height="27.3" fill="#2b2b38"/>
+<rect x="60.8" y="62" width="5.9" height="25.5" rx="0.5" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="69.2" y="62" width="7.0" height="27.3" fill="#2b2b38"/>
+<rect x="69.7" y="62" width="5.9" height="25.5" rx="0.5" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="78.1" y="62" width="7.0" height="27.3" fill="#2b2b38"/>
+<rect x="78.7" y="62" width="5.9" height="25.5" rx="0.5" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="96.0" y="62" width="7.0" height="27.3" fill="#2b2b38"/>
+<rect x="96.5" y="62" width="5.9" height="25.5" rx="0.5" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="104.9" y="62" width="7.0" height="27.3" fill="#2b2b38"/>
+<rect x="105.5" y="62" width="5.9" height="25.5" rx="0.5" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="122.8" y="62" width="7.0" height="27.3" fill="#2b2b38"/>
+<rect x="123.3" y="62" width="5.9" height="25.5" rx="0.5" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="131.7" y="62" width="7.0" height="27.3" fill="#2b2b38"/>
+<rect x="132.3" y="62" width="5.9" height="25.5" rx="0.5" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="140.6" y="62" width="7.0" height="27.3" fill="#2b2b38"/>
+<rect x="141.2" y="62" width="5.9" height="25.5" rx="0.5" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<text x="95" y="52" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1f2b">Your keyboard</text>
+<rect x="10" y="190" width="170" height="90" rx="12" fill="#f3f3f7" stroke="#cfcfdc"/>
+<rect x="55" y="215" width="80" height="44" rx="4" fill="#2d3550"/><rect x="60" y="220" width="70" height="34" fill="#5b7cff" opacity=".55"/><rect x="85" y="259" width="20" height="8" fill="#9a9aae"/><rect x="70" y="266" width="50" height="4" rx="2" fill="#9a9aae"/>
+<text x="95" y="208" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1f2b">Computer + DAW</text>
+<text x="95" y="295" text-anchor="middle" font-size="11" fill="#6b6d7c">(optional)</text>
+<rect x="275" y="95" width="170" height="110" rx="14" fill="#e8f0fd" stroke="#1f6fd1" stroke-width="2"/>
+<rect x="300" y="140" width="120" height="50" rx="6" fill="#9aa4b4"/><circle cx="318" cy="165" r="13" fill="#2e2e2e"/><circle cx="318" cy="165" r="8" fill="#555"/><rect x="392" y="155" width="20" height="10" rx="3" fill="#2e2e2e"/>
+<text x="360" y="116" text-anchor="middle" font-size="15" font-weight="700" fill="#1f6fd1">Base station</text>
+<text x="360" y="132" text-anchor="middle" font-size="10" fill="#6b6d7c">ESP32-S3-Zero</text>
+<path d="M180 85 C 230 85, 240 150, 300 160" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+<text x="196" y="62" font-size="11.5" font-weight="600" fill="#1e1f2b">MIDI cable</text>
+<text x="196" y="76" font-size="10" fill="#6b6d7c">from MIDI OUT</text>
+<path d="M180 235 C 260 235, 360 240, 360 205" fill="none" stroke="#1f6fd1" stroke-width="4" stroke-linecap="round"/>
+<text x="200" y="258" font-size="11.5" font-weight="600" fill="#1e1f2b">USB cable (power + USB MIDI)</text>
+<path d="M470 124 A26 26 0 0 1 470 176" fill="none" stroke="#e0337a" stroke-width="3.5" opacity="1.0" stroke-linecap="round" transform="translate(-14 0)"/>
+<path d="M474 106 A44 44 0 0 1 474 194" fill="none" stroke="#e0337a" stroke-width="3.5" opacity="0.75" stroke-linecap="round" transform="translate(-24 0)"/>
+<path d="M478 88 A62 62 0 0 1 478 212" fill="none" stroke="#e0337a" stroke-width="3.5" opacity="0.5" stroke-linecap="round" transform="translate(-34 0)"/>
+<text x="520" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#e0337a">ESP-NOW radio</text>
+<text x="520" y="76" text-anchor="middle" font-size="10" fill="#6b6d7c">no Wi-Fi network needed</text>
+<rect x="555" y="105" width="160" height="90" rx="12" fill="#2a2a38"/>
+<rect x="585" y="117" width="100" height="66" fill="#2b2b38"/>
+<rect x="585.5" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#ff1919"/>
+<rect x="592.1" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#ecebf2"/>
+<rect x="598.8" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#19ff19"/>
+<rect x="605.5" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#ecebf2"/>
+<rect x="612.1" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#198cff"/>
+<rect x="618.8" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#ecebf2"/>
+<rect x="625.5" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#ecebf2"/>
+<rect x="632.1" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#ecebf2"/>
+<rect x="638.8" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#ecebf2"/>
+<rect x="645.5" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#19ff19"/>
+<rect x="652.1" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#ecebf2"/>
+<rect x="658.8" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#198cff"/>
+<rect x="665.5" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#ecebf2"/>
+<rect x="672.1" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#ecebf2"/>
+<rect x="678.8" y="119.0" width="5.7" height="62.0" rx="0.5" fill="#ecebf2"/>
+<rect x="589.1" y="117" width="5.2" height="40.9" fill="#2b2b38"/>
+<rect x="589.5" y="117" width="4.4" height="38.3" rx="0.4" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="595.7" y="117" width="5.2" height="40.9" fill="#2b2b38"/>
+<rect x="596.1" y="117" width="4.4" height="38.3" rx="0.4" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="609.1" y="117" width="5.2" height="40.9" fill="#2b2b38"/>
+<rect x="609.5" y="117" width="4.4" height="38.3" rx="0.4" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="615.7" y="117" width="5.2" height="40.9" fill="#2b2b38"/>
+<rect x="616.1" y="117" width="4.4" height="38.3" rx="0.4" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="622.4" y="117" width="5.2" height="40.9" fill="#2b2b38"/>
+<rect x="622.8" y="117" width="4.4" height="38.3" rx="0.4" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="635.7" y="117" width="5.2" height="40.9" fill="#2b2b38"/>
+<rect x="636.1" y="117" width="4.4" height="38.3" rx="0.4" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="642.4" y="117" width="5.2" height="40.9" fill="#2b2b38"/>
+<rect x="642.8" y="117" width="4.4" height="38.3" rx="0.4" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="655.7" y="117" width="5.2" height="40.9" fill="#2b2b38"/>
+<rect x="656.1" y="117" width="4.4" height="38.3" rx="0.4" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="662.4" y="117" width="5.2" height="40.9" fill="#2b2b38"/>
+<rect x="662.8" y="117" width="4.4" height="38.3" rx="0.4" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<rect x="669.1" y="117" width="5.2" height="40.9" fill="#2b2b38"/>
+<rect x="669.5" y="117" width="4.4" height="38.3" rx="0.4" fill="#15151c" stroke="#2b2b38" stroke-width="0.8"/>
+<text x="635" y="222" text-anchor="middle" font-size="15" font-weight="700" fill="#e0337a">The glasses</text>
+<text x="635" y="240" text-anchor="middle" font-size="10.5" fill="#6b6d7c">XIAO ESP32-C3 + 29 LEDs</text>
+<text x="635" y="255" text-anchor="middle" font-size="10.5" fill="#6b6d7c">own battery</text>
+</svg></figure>
+<div class="grid3">
+ <div class="card" style="--c:#1f6fd1"><h3>The base station</h3><p>A small box next to your keyboard. It reads
+  notes from the keyboard's MIDI cable and from your DAW over USB. Powered by any USB port or charger.</p></div>
+ <div class="card" style="--c:#e0337a"><h3>To the glasses</h3><p>ESP-NOW: a direct radio link, no Wi-Fi network or pairing.
+  The base resends everything every 25 ms, so a missed message fixes itself and keys never stick.</p></div>
+ <div class="card" style="--c:#12a37a"><h3>To a WLED strip</h3><p>Join the base to your Wi-Fi and it plays your notes on any
+  WLED LED strip as well. All of that is set up on its settings page: see the NoteFlare User Guide.</p></div>
+</div>
+<h2>The three stages</h2>
+<figure class="svg" style=""><svg viewBox="0 0 720 70" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+<path d="M0 5 L224 5 L238 35 L224 65 L0 65 L14 35 Z" fill="#7b5cd6" opacity="1"/>
+<text x="30" y="44" font-size="26" font-weight="800" fill="#fff" opacity="1">1</text>
+<text x="56" y="40" font-size="13" font-weight="600" fill="#fff" opacity="1">Print the box</text>
+<path d="M240 5 L464 5 L478 35 L464 65 L240 65 L254 35 Z" fill="#1f6fd1" opacity="1"/>
+<text x="270" y="44" font-size="26" font-weight="800" fill="#fff" opacity="1">2</text>
+<text x="296" y="40" font-size="13" font-weight="600" fill="#fff" opacity="1">Build the board</text>
+<path d="M480 5 L704 5 L718 35 L704 65 L480 65 L494 35 Z" fill="#12a37a" opacity="1"/>
+<text x="510" y="44" font-size="26" font-weight="800" fill="#fff" opacity="1">3</text>
+<text x="536" y="40" font-size="13" font-weight="600" fill="#fff" opacity="1">Connect & play</text>
+</svg></figure>
+<div class="toc">
+ <div><span>Safety first</span><span>2</span></div>
+ <div><span>Tools, parts &amp; basic skills</span><span>4–8</span></div>
+ <div><span>Part 1 · Print the box</span><span>9</span></div>
+ <div><span>Part 2 · Build the base station</span><span>10–17</span></div>
+ <div><span>Part 3 · Connect &amp; play</span><span>18</span></div>
+ <div><span>Troubleshooting &amp; quick reference</span><span>19–20</span></div>
+</div>
+<div class="callout note"><b>ℹ Status:</b> this base station has been built and tested (DIN and USB MIDI, radio, WLED). A few measurements are still best guesses; they're flagged in orange <b>☑ Check</b> boxes. Whenever the guide says "go by the printing on your board", trust your board over the drawing.</div>
+<div class="footer"><span><b style="color:#f29d00">■</b> Before you start</span><span>NoteFlare · Base Station Build Guide · v1.0.1</span><span>3</span></div></section><section class="page " style="--c:#f29d00"><div class="kicker">Before you start</div><h1>Tools you'll need</h1><p class="lead">Nothing exotic. If you've never soldered, a cheap practice kit or a scrap of perfboard is worth an evening first.</p><div class="tools"><div class="tool"><div><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif"><rect x="6" y="40" width="30" height="10" rx="5" transform="rotate(-35 32 32)" fill="#2d6cdf"/><rect x="30" y="36" width="20" height="5" transform="rotate(-35 32 32)" fill="#aaa"/><path d="M50 34 L60 34 L50 39 Z" transform="rotate(-35 32 32)" fill="#777"/><path d="M8 50 q-4 8 4 10" stroke="#333" stroke-width="2.5" fill="none"/></svg></div><b>Soldering iron</b>temperature-controlled, fine tip</div><div class="tool"><div><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif"><circle cx="28" cy="34" r="20" fill="#cfd3da" stroke="#8c919b" stroke-width="2"/><circle cx="28" cy="34" r="7" fill="#fff" stroke="#8c919b" stroke-width="2"/><path d="M44 26 Q58 20 60 8" stroke="#8c919b" stroke-width="3" fill="none"/></svg></div><b>Solder</b>thin, 0.5–0.8 mm, rosin core</div><div class="tool"><div><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif"><rect x="24" y="8" width="16" height="44" rx="4" fill="#f2a900"/><rect x="27" y="52" width="10" height="8" fill="#777"/><text x="32" y="36" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" transform="rotate(-90 32 32)">FLUX</text></svg></div><b>Flux pen</b>makes joints flow</div><div class="tool"><div><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif"><rect x="14" y="4" width="36" height="56" rx="6" fill="#f2a900"/><rect x="19" y="9" width="26" height="14" fill="#d7f0d0"/><text x="32" y="20" text-anchor="middle" font-size="9" font-family="monospace" fill="#222">3.30</text><circle cx="32" cy="38" r="9" fill="#333"/><rect x="31" y="30" width="2" height="7" fill="#fff"/><circle cx="24" cy="53" r="3" fill="#d62728"/><circle cx="40" cy="53" r="3" fill="#222"/></svg></div><b>Multimeter</b>continuity beep + DC volts</div><div class="tool"><div><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif"><path d="M26 34 L14 60" stroke="#d62728" stroke-width="7" stroke-linecap="round"/><path d="M38 34 L50 60" stroke="#d62728" stroke-width="7" stroke-linecap="round"/><path d="M24 36 Q30 6 33 6 Q36 16 32 36 Z M40 36 Q34 6 31 6" fill="#8c919b"/></svg></div><b>Flush cutters</b>snipping legs and strips</div><div class="tool"><div><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif"><path d="M28 30 L16 60" stroke="#2d6cdf" stroke-width="7" stroke-linecap="round"/><path d="M36 30 L48 60" stroke="#2d6cdf" stroke-width="7" stroke-linecap="round"/><rect x="24" y="6" width="16" height="26" rx="3" fill="#8c919b"/><circle cx="32" cy="14" r="1.6" fill="#fff"/><circle cx="32" cy="20" r="1.3" fill="#fff"/><circle cx="32" cy="25" r="1" fill="#fff"/></svg></div><b>Wire strippers</b>must handle 30 AWG</div><div class="tool"><div><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif"><path d="M30 4 L22 58 M34 4 L42 58" stroke="#8c919b" stroke-width="4" stroke-linecap="round"/></svg></div><b>Tweezers</b>placing tiny parts</div><div class="tool"><div><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif"><rect x="10" y="52" width="44" height="8" rx="3" fill="#555"/><path d="M20 52 L20 30 L12 18 M44 52 L44 30 L52 18" stroke="#777" stroke-width="3" fill="none"/><path d="M8 14 l8 -4 l0 8 Z M56 14 l-8 -4 l0 8 Z" fill="#d62728"/></svg></div><b>Helping hands</b>or Blu-Tack to hold work</div><div class="tool"><div><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif"><circle cx="32" cy="32" r="22" fill="#e8b23a"/><circle cx="32" cy="32" r="11" fill="#fff"/><rect x="40" y="48" width="18" height="8" fill="#e8b23a"/></svg></div><b>Kapton / electrical tape</b>insulating bare ends</div><div class="tool"><div><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif"><rect x="26" y="6" width="12" height="14" rx="2" fill="#8c919b"/><rect x="29" y="20" width="6" height="34" fill="#8c919b"/><path d="M27 26 L37 23 M27 32 L37 29 M27 38 L37 35 M27 44 L37 41" stroke="#666" stroke-width="1.5"/><path d="M29 54 L32 60 L35 54 Z" fill="#8c919b"/><rect x="27" y="11" width="10" height="2" fill="#555"/></svg></div><b>Side cutters</b>snip the DIN shield legs</div><div class="tool"><div><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif"><rect x="8" y="10" width="48" height="48" rx="4" fill="none" stroke="#555" stroke-width="3"/><rect x="8" y="10" width="48" height="8" fill="#555"/><rect x="26" y="18" width="12" height="10" fill="#7b5cd6"/><path d="M30 28 L34 28 L32 33 Z" fill="#333"/><rect x="18" y="44" width="28" height="6" fill="#7b5cd6"/></svg></div><b>3D printer</b>PLA or PETG</div><div class="tool"><div><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif"><rect x="12" y="12" width="40" height="28" rx="3" fill="#2d3550"/><rect x="16" y="16" width="32" height="20" fill="#5b7cff" opacity=".6"/><path d="M6 46 L58 46 L54 40 L10 40 Z" fill="#9a9aae"/></svg></div><b>Computer</b>Arduino IDE + USB-C data cable</div><div class="tool"><div><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif"><path d="M6 26 Q6 40 20 40 Q30 40 30 28 L34 28 Q34 40 44 40 Q58 40 58 26 Z" fill="#2a2a38"/><path d="M4 24 L60 24" stroke="#2a2a38" stroke-width="3"/></svg></div><b>Safety glasses</b>snipped legs fly</div><div class="tool"><div><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif"><circle cx="32" cy="32" r="24" fill="none" stroke="#555" stroke-width="3"/><path d="M32 32 Q20 12 32 10 Q36 22 32 32 Q52 26 52 38 Q40 40 32 32 Q24 52 14 44 Q22 36 32 32" fill="#12a37a"/></svg></div><b>Ventilation</b>fan or open window</div></div>
+<h2>Workspace</h2>
+<div class="grid2">
+<div><ul class="chk"><li>A heat-proof mat and a stand for the iron</li><li>Good light; a magnifier or phone camera helps check joints</li><li>A small dish for snipped legs: you'll <b>reuse</b> them as wire links</li><li>Something to hold boards still (helping hands, putty)</li></ul></div>
+<div><div class="callout warn"><b>⚠ Safety.</b> The iron tip is ~350 °C: always put it back in its stand. Wear glasses when snipping. Solder fumes are flux smoke: use a fan. Wash your hands after handling leaded solder.</div>
+</div>
+</div>
+<div class="footer"><span><b style="color:#f29d00">■</b> Before you start</span><span>NoteFlare · Base Station Build Guide · v1.0.1</span><span>4</span></div></section><section class="page " style="--c:#f29d00"><div class="kicker">Before you start</div><h1>Parts checklist</h1><p class="lead">Tick everything off before you start.</p>
+<div class="grid2">
+<div><h2><span class="pill" style="background:#1f6fd1">Base</span>Base station</h2>
+<ul class="chk"><li>ESP32-S3-Zero (+ its two 9-pin headers)</li><li>Two 9-pin female header sockets</li><li>H11L1 opto-isolator (6-pin chip)</li><li>6-pin DIP socket</li><li>SDS-50J 5-pin DIN socket (MIDI)</li><li>220 Ω resistor (red red brown)</li><li>1 kΩ resistor (brown black red)</li><li>1N4148 diode</li><li>100 nF ceramic capacitor, marked "104"</li><li>30 AWG insulated wire, a few short pieces</li><li>Perfboard, 3 × 7 cm (23 × 10 holes), used whole: no cutting</li><li>Printed box + lid (no screws: the lid snaps on)</li><li>A 5-pin MIDI cable and a USB-C <b>data</b> cable</li></ul></div>
+<div><div class="callout tip"><b>✓ Spares.</b> The order included extras (3 ESP32-S3-Zeros, 10 of each resistor). Keep them close: a second try is cheap.</div>
+<div class="callout note"><b>ℹ Part numbers:</b> the bill of materials on page 6 lists the exact parts and where they came from.</div>
+<div class="callout note"><b>ℹ Optional extras.</b> A WLED LED strip on your Wi-Fi, to light the room as well. And a NoteFlare wearable: the Urchin pendant and the Arpeggio cuff have their own build guides.</div>
+<h2>Wire colours used in this guide</h2><p><span class="led"><i style="background:#d62728"></i>red = 5 V / 3.3 V</span><span class="led"><i style="background:#222222"></i>black = ground</span><span class="led"><i style="background:#1f6fd1"></i>blue = MIDI signal</span></p></div>
+</div>
+<div class="footer"><span><b style="color:#f29d00">■</b> Before you start</span><span>NoteFlare · Base Station Build Guide · v1.0.1</span><span>5</span></div></section><section class="page " style="--c:#f29d00"><div class="kicker">Before you start</div><h1>Bill of materials</h1><p class="lead">Everything for one base station, with the part numbers used for the first build.</p><table class="t"><thead><tr><th>Ref</th><th>Qty</th><th>Part</th><th>Spec</th><th>Source · order no.</th></tr></thead><tbody><tr><td>U1</td><td>1</td><td>ESP32-S3-Zero</td><td>ESP32-S3, native USB, RGB LED on GPIO21; clone marked V1856 works</td><td>Amazon "S3-Zero" 3-pack</td></tr><tr><td>U2</td><td>1</td><td>H11L1M opto-isolator</td><td>DIP-6, 3.3 V-rated (don't swap in a 6N138)</td><td>DigiKey H11L1-MQT-ND</td></tr><tr><td>—</td><td>1</td><td>DIP-6 socket</td><td>Mill-Max, 2.54 mm</td><td>DigiKey ED90523-ND</td></tr><tr><td>J1</td><td>1</td><td>5-pin DIN socket</td><td>CUI SDS-50J, PCB mount</td><td>DigiKey CP-2350-ND</td></tr><tr><td>R1</td><td>1</td><td>Resistor 220 Ω</td><td>1/4 W carbon film, Stackpole CF14</td><td>DigiKey</td></tr><tr><td>R2</td><td>1</td><td>Resistor 1 kΩ</td><td>1/4 W carbon film, Stackpole CF14</td><td>DigiKey</td></tr><tr><td>D1</td><td>1</td><td>Diode 1N4148</td><td>small-signal, DO-35</td><td>DigiKey 1N4148FS-ND</td></tr><tr><td>C1</td><td>1</td><td>Capacitor 100 nF</td><td>ceramic, marked 104, KEMET C320C104K5R5TA</td><td>DigiKey</td></tr><tr><td>—</td><td>2</td><td>Female header socket, 9-pin</td><td>2.54 mm pitch, <b>8.4 mm tall</b> (the box's USB opening is sized for it)</td><td><i>still to buy</i></td></tr><tr><td>—</td><td>1</td><td>Perfboard 3 × 7 cm</td><td>23 × 10 holes, used whole</td><td>any</td></tr><tr><td>—</td><td>~20 cm</td><td>30 AWG silicone wire</td><td>insulated, for links e, i, j, k, l</td><td>BOJACK 30 AWG kit (Amazon)</td></tr><tr><td>—</td><td>1 + 1</td><td>Printed box + lid</td><td><code>base_box.stl</code>, <code>base_lid.stl</code>; PLA/PETG, clear filament for the note</td><td>you</td></tr><tr><td>—</td><td>1</td><td>Printed solder cradle</td><td><code>solder_jig_cradle.stl</code> (optional)</td><td>you</td></tr><tr><td>—</td><td>1 + 1</td><td>Cables</td><td>5-pin MIDI cable; USB-C <b>data</b> cable</td><td>any</td></tr></tbody></table><div class="callout note"><b>ℹ Where the numbers come from:</b> the parts actually ordered for the first build (October 2026). Equivalent parts work; the specs column says what matters. "Still to buy" parts weren't in that order.</div><div class="callout tip"><b>✓ Buying for more than one?</b> Resistors, diodes and capacitors come cheapest in tens; one order covers several boards.</div><div class="footer"><span><b style="color:#f29d00">■</b> Before you start</span><span>NoteFlare · Base Station Build Guide · v1.0.1</span><span>6</span></div></section><section class="page " style="--c:#f29d00"><div class="kicker">Before you start</div><h1>Skill 1: reading the diagrams</h1><p class="lead">Every board in this guide is drawn hole by hole. Learn these three ideas and the rest is just following the pictures.</p>
+<div class="grid2">
+<div><h2><span class="pill">A</span>Every hole has a name</h2><figure class="svg" style=""><svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+<rect x="45" y="25" width="270" height="180" rx="6" fill="#e9d9b0" stroke="#b49a5a"/>
+<text x="60" y="18" text-anchor="middle" font-size="12" fill="#6b6d7c">1</text>
+<circle cx="60" cy="40" r="5" fill="#a08c5c"/>
+<circle cx="60" cy="70" r="5" fill="#a08c5c"/>
+<circle cx="60" cy="100" r="5" fill="#a08c5c"/>
+<circle cx="60" cy="130" r="5" fill="#a08c5c"/>
+<circle cx="60" cy="160" r="5" fill="#a08c5c"/>
+<circle cx="60" cy="190" r="5" fill="#a08c5c"/>
+<text x="90" y="18" text-anchor="middle" font-size="12" fill="#6b6d7c">2</text>
+<circle cx="90" cy="40" r="5" fill="#a08c5c"/>
+<circle cx="90" cy="70" r="5" fill="#a08c5c"/>
+<circle cx="90" cy="100" r="5" fill="#a08c5c"/>
+<circle cx="90" cy="130" r="5" fill="#a08c5c"/>
+<circle cx="90" cy="160" r="5" fill="#a08c5c"/>
+<circle cx="90" cy="190" r="5" fill="#a08c5c"/>
+<text x="120" y="18" text-anchor="middle" font-size="12" fill="#6b6d7c">3</text>
+<circle cx="120" cy="40" r="5" fill="#a08c5c"/>
+<circle cx="120" cy="70" r="5" fill="#a08c5c"/>
+<circle cx="120" cy="100" r="5" fill="#a08c5c"/>
+<circle cx="120" cy="130" r="5" fill="#a08c5c"/>
+<circle cx="120" cy="160" r="5" fill="#a08c5c"/>
+<circle cx="120" cy="190" r="5" fill="#a08c5c"/>
+<text x="150" y="18" text-anchor="middle" font-size="12" fill="#6b6d7c">4</text>
+<circle cx="150" cy="40" r="5" fill="#a08c5c"/>
+<circle cx="150" cy="70" r="5" fill="#a08c5c"/>
+<circle cx="150" cy="100" r="5" fill="#a08c5c"/>
+<circle cx="150" cy="130" r="5" fill="#a08c5c"/>
+<circle cx="150" cy="160" r="5" fill="#a08c5c"/>
+<circle cx="150" cy="190" r="5" fill="#a08c5c"/>
+<text x="180" y="18" text-anchor="middle" font-size="12" fill="#6b6d7c">5</text>
+<circle cx="180" cy="40" r="5" fill="#a08c5c"/>
+<circle cx="180" cy="70" r="5" fill="#a08c5c"/>
+<circle cx="180" cy="100" r="5" fill="#a08c5c"/>
+<circle cx="180" cy="130" r="5" fill="#a08c5c"/>
+<circle cx="180" cy="160" r="5" fill="#a08c5c"/>
+<circle cx="180" cy="190" r="5" fill="#a08c5c"/>
+<text x="210" y="18" text-anchor="middle" font-size="12" fill="#6b6d7c">6</text>
+<circle cx="210" cy="40" r="5" fill="#a08c5c"/>
+<circle cx="210" cy="70" r="5" fill="#a08c5c"/>
+<circle cx="210" cy="100" r="5" fill="#a08c5c"/>
+<circle cx="210" cy="130" r="5" fill="#a08c5c"/>
+<circle cx="210" cy="160" r="5" fill="#a08c5c"/>
+<circle cx="210" cy="190" r="5" fill="#a08c5c"/>
+<text x="240" y="18" text-anchor="middle" font-size="12" fill="#6b6d7c">7</text>
+<circle cx="240" cy="40" r="5" fill="#a08c5c"/>
+<circle cx="240" cy="70" r="5" fill="#a08c5c"/>
+<circle cx="240" cy="100" r="5" fill="#a08c5c"/>
+<circle cx="240" cy="130" r="5" fill="#a08c5c"/>
+<circle cx="240" cy="160" r="5" fill="#a08c5c"/>
+<circle cx="240" cy="190" r="5" fill="#a08c5c"/>
+<text x="270" y="18" text-anchor="middle" font-size="12" fill="#6b6d7c">8</text>
+<circle cx="270" cy="40" r="5" fill="#a08c5c"/>
+<circle cx="270" cy="70" r="5" fill="#a08c5c"/>
+<circle cx="270" cy="100" r="5" fill="#a08c5c"/>
+<circle cx="270" cy="130" r="5" fill="#a08c5c"/>
+<circle cx="270" cy="160" r="5" fill="#a08c5c"/>
+<circle cx="270" cy="190" r="5" fill="#a08c5c"/>
+<text x="300" y="18" text-anchor="middle" font-size="12" fill="#6b6d7c">9</text>
+<circle cx="300" cy="40" r="5" fill="#a08c5c"/>
+<circle cx="300" cy="70" r="5" fill="#a08c5c"/>
+<circle cx="300" cy="100" r="5" fill="#a08c5c"/>
+<circle cx="300" cy="130" r="5" fill="#a08c5c"/>
+<circle cx="300" cy="160" r="5" fill="#a08c5c"/>
+<circle cx="300" cy="190" r="5" fill="#a08c5c"/>
+<text x="32" y="44" text-anchor="middle" font-size="12" font-weight="600" fill="#6b6d7c">A</text>
+<text x="32" y="74" text-anchor="middle" font-size="12" font-weight="600" fill="#6b6d7c">B</text>
+<text x="32" y="104" text-anchor="middle" font-size="12" font-weight="600" fill="#6b6d7c">C</text>
+<text x="32" y="134" text-anchor="middle" font-size="12" font-weight="600" fill="#6b6d7c">D</text>
+<text x="32" y="164" text-anchor="middle" font-size="12" font-weight="600" fill="#6b6d7c">E</text>
+<text x="32" y="194" text-anchor="middle" font-size="12" font-weight="600" fill="#6b6d7c">F</text>
+<rect x="45" y="89" width="270" height="22" fill="#1f6fd1" opacity=".13"/>
+<rect x="169" y="25" width="22" height="180" fill="#1f6fd1" opacity=".13"/>
+<circle cx="180" cy="100" r="9" fill="#1f6fd1" stroke="#fff" stroke-width="2"/>
+<path d="M186 108 L220 222" stroke="#1f6fd1" stroke-width="2"/>
+<text x="220" y="240" text-anchor="middle" font-size="15" font-weight="700" fill="#1f6fd1">"C5" = row C, column 5</text>
+</svg></figure>
+<p>Rows are letters (top to bottom), columns are numbers. Count holes on your real board with a fine marker:
+write the letters down one edge and every 5th number along the other.</p></div>
+<div><h2><span class="pill">B</span>The underside is a mirror image</h2><figure class="svg" style=""><svg viewBox="0 0 420 190" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+<rect x="10" y="40" width="150" height="100" rx="6" fill="#e9d9b0" stroke="#b49a5a"/>
+<circle cx="28" cy="58" r="3.5" fill="#a08c5c"/>
+<circle cx="28" cy="80" r="3.5" fill="#a08c5c"/>
+<circle cx="28" cy="102" r="3.5" fill="#a08c5c"/>
+<circle cx="28" cy="124" r="3.5" fill="#a08c5c"/>
+<circle cx="51" cy="58" r="3.5" fill="#a08c5c"/>
+<circle cx="51" cy="80" r="3.5" fill="#a08c5c"/>
+<circle cx="51" cy="102" r="3.5" fill="#a08c5c"/>
+<circle cx="51" cy="124" r="3.5" fill="#a08c5c"/>
+<circle cx="74" cy="58" r="3.5" fill="#a08c5c"/>
+<circle cx="74" cy="80" r="3.5" fill="#a08c5c"/>
+<circle cx="74" cy="102" r="3.5" fill="#a08c5c"/>
+<circle cx="74" cy="124" r="3.5" fill="#a08c5c"/>
+<circle cx="97" cy="58" r="3.5" fill="#a08c5c"/>
+<circle cx="97" cy="80" r="3.5" fill="#a08c5c"/>
+<circle cx="97" cy="102" r="3.5" fill="#a08c5c"/>
+<circle cx="97" cy="124" r="3.5" fill="#a08c5c"/>
+<circle cx="120" cy="58" r="3.5" fill="#a08c5c"/>
+<circle cx="120" cy="80" r="3.5" fill="#a08c5c"/>
+<circle cx="120" cy="102" r="3.5" fill="#a08c5c"/>
+<circle cx="120" cy="124" r="3.5" fill="#a08c5c"/>
+<circle cx="143" cy="58" r="3.5" fill="#a08c5c"/>
+<circle cx="143" cy="80" r="3.5" fill="#a08c5c"/>
+<circle cx="143" cy="102" r="3.5" fill="#a08c5c"/>
+<circle cx="143" cy="124" r="3.5" fill="#a08c5c"/>
+<rect x="44" y="72" width="14" height="38" rx="5" fill="#d8b47a" stroke="#8a6a3a"/>
+<rect x="44" y="80" width="14" height="4" fill="#d62728"/><rect x="44" y="87" width="14" height="4" fill="#d62728"/>
+<text x="85" y="32" text-anchor="middle" font-size="11" fill="#6b6d7c">columns 1 ... 6</text>
+<rect x="260" y="40" width="150" height="100" rx="6" fill="#e9d9b0" stroke="#b49a5a"/>
+<circle cx="278" cy="58" r="3.5" fill="#a08c5c"/>
+<circle cx="278" cy="80" r="3.5" fill="#a08c5c"/>
+<circle cx="278" cy="102" r="3.5" fill="#a08c5c"/>
+<circle cx="278" cy="124" r="3.5" fill="#a08c5c"/>
+<circle cx="301" cy="58" r="3.5" fill="#a08c5c"/>
+<circle cx="301" cy="80" r="3.5" fill="#a08c5c"/>
+<circle cx="301" cy="102" r="3.5" fill="#a08c5c"/>
+<circle cx="301" cy="124" r="3.5" fill="#a08c5c"/>
+<circle cx="324" cy="58" r="3.5" fill="#a08c5c"/>
+<circle cx="324" cy="80" r="3.5" fill="#a08c5c"/>
+<circle cx="324" cy="102" r="3.5" fill="#a08c5c"/>
+<circle cx="324" cy="124" r="3.5" fill="#a08c5c"/>
+<circle cx="347" cy="58" r="3.5" fill="#a08c5c"/>
+<circle cx="347" cy="80" r="3.5" fill="#a08c5c"/>
+<circle cx="347" cy="102" r="3.5" fill="#a08c5c"/>
+<circle cx="347" cy="124" r="3.5" fill="#a08c5c"/>
+<circle cx="370" cy="58" r="3.5" fill="#a08c5c"/>
+<circle cx="370" cy="80" r="3.5" fill="#a08c5c"/>
+<circle cx="370" cy="102" r="3.5" fill="#a08c5c"/>
+<circle cx="370" cy="124" r="3.5" fill="#a08c5c"/>
+<circle cx="393" cy="58" r="3.5" fill="#a08c5c"/>
+<circle cx="393" cy="80" r="3.5" fill="#a08c5c"/>
+<circle cx="393" cy="102" r="3.5" fill="#a08c5c"/>
+<circle cx="393" cy="124" r="3.5" fill="#a08c5c"/>
+<circle cx="370" cy="80" r="6" fill="#c8c8c8" stroke="#555"/><circle cx="370" cy="102" r="6" fill="#c8c8c8" stroke="#555"/>
+<text x="358" y="95" text-anchor="end" font-size="11" fill="#1e1f2b">its 2 legs</text>
+<text x="335" y="32" text-anchor="middle" font-size="11" fill="#6b6d7c">columns 6 ... 1</text>
+<path d="M175 90 Q210 55 245 90" fill="none" stroke="#e0337a" stroke-width="3" marker-end="url(#ah)"/>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#e0337a"/></marker></defs>
+<text x="210" y="60" text-anchor="middle" font-size="11" font-weight="600" fill="#e0337a">flip like a page</text>
+<text x="85" y="165" text-anchor="middle" font-size="13" font-weight="700" fill="#1e1f2b">TOP: place parts</text>
+<text x="335" y="165" text-anchor="middle" font-size="13" font-weight="700" fill="#1e1f2b">UNDERSIDE: solder</text>
+<text x="335" y="181" text-anchor="middle" font-size="10.5" fill="#6b6d7c">left and right swap</text>
+</svg></figure>
+<p>Parts go in from the <b>top</b>. When you flip the board to solder, left and right swap. That's why each layout has a
+separate, mirrored <b>underside view</b>: use it whenever the board is upside down.</p></div>
+</div>
+<h2><span class="pill">C</span>Recognising the parts</h2>
+<div class="grid3" style="grid-template-columns:repeat(5,1fr);gap:8px">
+<div><svg viewBox="0 0 170 80" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+<line x1="5" y1="28" x2="165" y2="28" stroke="#999" stroke-width="3"/>
+<rect x="45" y="14" width="80" height="28" rx="12" fill="#d8b47a" stroke="#8a6a3a"/>
+<rect x="57" y="14" width="7" height="28" fill="#d62728"/>
+<rect x="70" y="14" width="7" height="28" fill="#d62728"/>
+<rect x="83" y="14" width="7" height="28" fill="#8b4513"/>
+<rect x="108" y="14" width="6" height="28" fill="#c9a227"/>
+<text x="85" y="62" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1f2b">220 Ω</text>
+<text x="85" y="77" text-anchor="middle" font-size="10.5" fill="#6b6d7c">red · red · brown</text>
+</svg></div>
+<div><svg viewBox="0 0 170 80" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+<line x1="5" y1="28" x2="165" y2="28" stroke="#999" stroke-width="3"/>
+<rect x="45" y="14" width="80" height="28" rx="12" fill="#d8b47a" stroke="#8a6a3a"/>
+<rect x="57" y="14" width="7" height="28" fill="#8b4513"/>
+<rect x="70" y="14" width="7" height="28" fill="#111111"/>
+<rect x="83" y="14" width="7" height="28" fill="#d62728"/>
+<rect x="108" y="14" width="6" height="28" fill="#c9a227"/>
+<text x="85" y="62" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1f2b">1 kΩ</text>
+<text x="85" y="77" text-anchor="middle" font-size="10.5" fill="#6b6d7c">brown · black · red</text>
+</svg></div>
+<div><svg viewBox="0 0 170 80" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif"><line x1="5" y1="28" x2="165" y2="28" stroke="#999" stroke-width="3"/><rect x="60" y="18" width="50" height="20" rx="8" fill="#e46a3a" opacity=".85"/><rect x="96" y="18" width="7" height="20" fill="#111"/><text x="85" y="62" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1f2b">1N4148 diode</text><text x="85" y="77" text-anchor="middle" font-size="10.5" fill="#6b6d7c">black stripe = "this end"</text></svg></div><div><svg viewBox="0 0 170 80" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif"><line x1="75" y1="40" x2="75" y2="62" stroke="#999" stroke-width="3"/><line x1="95" y1="40" x2="95" y2="62" stroke="#999" stroke-width="3"/><rect x="66" y="6" width="38" height="36" rx="12" fill="#e2b13c"/><text x="85" y="29" text-anchor="middle" font-size="12" font-weight="700" fill="#5a4300">104</text><text x="85" y="77" text-anchor="middle" font-size="12" font-weight="700" fill="#1e1f2b">100 nF "104"</text></svg></div><div><svg viewBox="0 0 170 100" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+<rect x="57" y="8" width="8" height="10" fill="#aaa"/><rect x="57" y="62" width="8" height="10" fill="#aaa"/>
+<rect x="79" y="8" width="8" height="10" fill="#aaa"/><rect x="79" y="62" width="8" height="10" fill="#aaa"/>
+<rect x="101" y="8" width="8" height="10" fill="#aaa"/><rect x="101" y="62" width="8" height="10" fill="#aaa"/>
+<rect x="45" y="16" width="80" height="48" rx="4" fill="#222"/>
+<path d="M45 32 A8 8 0 0 1 45 48" fill="#555"/>
+<circle cx="56" cy="56" r="3.5" fill="#888"/>
+<text x="41" y="60" text-anchor="end" font-size="10" fill="#6b6d7c">pin 1</text>
+<text x="85" y="44" text-anchor="middle" font-size="10" fill="#ccc">H11L1</text>
+<text x="85" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="#1e1f2b">notch + dot = pin 1 end</text>
+</svg></div>
+</div>
+<div class="callout tip"><b>✓ Resistors and small ceramic capacitors can go either way round.</b> The diode and the chip can't: the stripe and the notch tell you which way.</div>
+<div class="callout note"><b>ℹ Pin labels beat pictures.</b> Clone boards don't always match drawings. When a step names a pin like <b>3V3</b>, <b>GND</b> or <b>5</b>, find that label printed on your board.</div>
+<div class="footer"><span><b style="color:#f29d00">■</b> Before you start</span><span>NoteFlare · Base Station Build Guide · v1.0.1</span><span>7</span></div></section><section class="page " style="--c:#f29d00"><div class="kicker">Before you start</div><h1>Skill 2: soldering & joining holes</h1><p class="lead">Perfboard holes aren't connected to each other. You make every connection yourself, on the underside.</p>
+<h2>A good joint in four moves</h2><figure class="svg" style=""><svg viewBox="0 0 720 140" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+<rect x="5" y="5" width="170" height="95" rx="10" fill="#fff7e6" stroke="#f2c76b"/>
+<rect x="35" y="72" width="110" height="8" fill="#e9d9b0"/><rect x="75" y="69" width="30" height="4" fill="#c8a046"/><rect x="88" y="30" width="4" height="42" fill="#999"/>
+<path d="M40 30 L84 66" stroke="#2d6cdf" stroke-width="7" stroke-linecap="round"/>
+<circle cx="25" cy="25" r="13" fill="#f29d00"/><text x="25" y="30" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">1</text>
+<text x="90" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#1e1f2b">Heat</text>
+<text x="90" y="135" text-anchor="middle" font-size="10" fill="#6b6d7c">iron touches pad AND leg, 1-2 s</text>
+<rect x="185" y="5" width="170" height="95" rx="10" fill="#fff7e6" stroke="#f2c76b"/>
+<rect x="215" y="72" width="110" height="8" fill="#e9d9b0"/><rect x="255" y="69" width="30" height="4" fill="#c8a046"/><rect x="268" y="30" width="4" height="42" fill="#999"/>
+<path d="M220 30 L264 66" stroke="#2d6cdf" stroke-width="7" stroke-linecap="round"/>
+<path d="M330 30 L278 66" stroke="#8c919b" stroke-width="3"/>
+<path d="M258 69 Q268 66 269 58 L271 58 Q272 66 282 69 Z" fill="#c9cdd3" stroke="#8c919b"/>
+<circle cx="205" cy="25" r="13" fill="#f29d00"/><text x="205" y="30" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">2</text>
+<text x="270" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#1e1f2b">Feed</text>
+<text x="270" y="135" text-anchor="middle" font-size="10" fill="#6b6d7c">solder into the joint, not the iron</text>
+<rect x="365" y="5" width="170" height="95" rx="10" fill="#fff7e6" stroke="#f2c76b"/>
+<rect x="395" y="72" width="110" height="8" fill="#e9d9b0"/><rect x="435" y="69" width="30" height="4" fill="#c8a046"/><rect x="448" y="30" width="4" height="42" fill="#999"/>
+<path d="M438 69 Q448 66 449 50 L451 50 Q452 66 462 69 Z" fill="#c9cdd3" stroke="#8c919b"/>
+<path d="M420 20 L400 10" stroke="#2d6cdf" stroke-width="7" stroke-linecap="round"/><path d="M480 22 L510 12" stroke="#8c919b" stroke-width="3"/>
+<circle cx="385" cy="25" r="13" fill="#f29d00"/><text x="385" y="30" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">3</text>
+<text x="450" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#1e1f2b">Remove</text>
+<text x="450" y="135" text-anchor="middle" font-size="10" fill="#6b6d7c">solder first, then the iron</text>
+<rect x="545" y="5" width="170" height="95" rx="10" fill="#fff7e6" stroke="#f2c76b"/>
+<rect x="575" y="72" width="110" height="8" fill="#e9d9b0"/><rect x="615" y="69" width="30" height="4" fill="#c8a046"/><rect x="628" y="55" width="4" height="17" fill="#999"/>
+<path d="M618 69 Q628 66 629 50 L631 50 Q632 66 642 69 Z" fill="#c9cdd3" stroke="#8c919b"/>
+<path d="M610 40 L650 40" stroke="#d62728" stroke-width="2" stroke-dasharray="4 3"/><rect x="628" y="16" width="4" height="20" fill="#bbb" transform="rotate(25 630 26)"/>
+<circle cx="565" cy="25" r="13" fill="#f29d00"/><text x="565" y="30" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">4</text>
+<text x="630" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#1e1f2b">Snip</text>
+<text x="630" y="135" text-anchor="middle" font-size="10" fill="#6b6d7c">trim the leg above the joint</text>
+</svg></figure>
+<h2>Four ways to connect two holes</h2><figure class="svg" style=""><svg viewBox="0 0 720 120" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+<rect x="5" y="15" width="165" height="60" rx="8" fill="#e9d9b0"/><circle cx="40" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="40" cy="40" r="2.5" fill="#5b4a2a"/><circle cx="66" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="66" cy="40" r="2.5" fill="#5b4a2a"/><circle cx="92" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="92" cy="40" r="2.5" fill="#5b4a2a"/><circle cx="118" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="118" cy="40" r="2.5" fill="#5b4a2a"/>
+<path d="M40 40 L66 40" stroke="#bbb" stroke-width="4" stroke-linecap="round"/>
+<circle cx="40" cy="40" r="7" fill="#c9cdd3"/><circle cx="66" cy="40" r="7" fill="#c9cdd3"/>
+<text x="87" y="95" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e1f2b">1. Bend the leg over</text>
+<text x="87" y="111" text-anchor="middle" font-size="10" fill="#6b6d7c">to the next hole, solder both</text>
+<rect x="185" y="15" width="165" height="60" rx="8" fill="#e9d9b0"/><circle cx="220" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="220" cy="40" r="2.5" fill="#5b4a2a"/><circle cx="246" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="246" cy="40" r="2.5" fill="#5b4a2a"/><circle cx="272" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="272" cy="40" r="2.5" fill="#5b4a2a"/><circle cx="298" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="298" cy="40" r="2.5" fill="#5b4a2a"/>
+<rect x="218" y="32" width="30" height="16" rx="8" fill="#c9cdd3"/>
+<text x="267" y="95" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e1f2b">2. Solder bridge</text>
+<text x="267" y="111" text-anchor="middle" font-size="10" fill="#6b6d7c">blob across two neighbours</text>
+<rect x="365" y="15" width="165" height="60" rx="8" fill="#e9d9b0"/><circle cx="392" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="392" cy="40" r="2.5" fill="#5b4a2a"/><circle cx="419" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="419" cy="40" r="2.5" fill="#5b4a2a"/><circle cx="446" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="446" cy="40" r="2.5" fill="#5b4a2a"/><circle cx="473" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="473" cy="40" r="2.5" fill="#5b4a2a"/><circle cx="500" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="500" cy="40" r="2.5" fill="#5b4a2a"/>
+<line x1="388" y1="40" x2="504" y2="40" stroke="#bbb" stroke-width="3.5"/>
+<circle cx="392" cy="40" r="5.5" fill="#c9cdd3"/><circle cx="419" cy="40" r="5.5" fill="#c9cdd3"/><circle cx="446" cy="40" r="5.5" fill="#c9cdd3"/><circle cx="473" cy="40" r="5.5" fill="#c9cdd3"/><circle cx="500" cy="40" r="5.5" fill="#c9cdd3"/>
+<text x="447" y="95" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e1f2b">3. Bare-lead rail</text>
+<text x="447" y="111" text-anchor="middle" font-size="10" fill="#6b6d7c">snipped leg along a row</text>
+<rect x="545" y="15" width="170" height="60" rx="8" fill="#e9d9b0"/><circle cx="570" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="570" cy="40" r="2.5" fill="#5b4a2a"/><circle cx="599" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="599" cy="40" r="2.5" fill="#5b4a2a"/><circle cx="628" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="628" cy="40" r="2.5" fill="#5b4a2a"/><circle cx="657" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="657" cy="40" r="2.5" fill="#5b4a2a"/><circle cx="686" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="686" cy="40" r="2.5" fill="#5b4a2a"/>
+<path d="M570 40 Q627 0 686 40" fill="none" stroke="#1f6fd1" stroke-width="5" stroke-linecap="round"/>
+<circle cx="570" cy="40" r="5" fill="#c9cdd3"/><circle cx="686" cy="40" r="5" fill="#c9cdd3"/>
+<text x="630" y="95" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e1f2b">4. Insulated wire</text>
+<text x="630" y="111" text-anchor="middle" font-size="10" fill="#6b6d7c">30 AWG for longer jumps</text>
+</svg></figure>
+<p>The layouts tell you which to use. Neighbouring holes: bend a leg over (1) or bridge them (2). A straight run of
+holes: lay a snipped resistor leg along them and solder it at every pad (3). Anything longer or that crosses
+other joints: a short piece of insulated 30 AWG wire (4).</p>
+<h2>What joints should look like</h2><figure class="svg" style=""><svg viewBox="0 0 720 130" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+<rect x="10" y="70" width="140" height="10" fill="#e9d9b0" stroke="#b49a5a"/><rect x="60" y="66" width="40" height="5" fill="#c8a046"/><rect x="78" y="10" width="4" height="62" fill="#999"/><path d="M60 66 Q70 64 72 26 L68 26 Q70 64 60 66 Z M60 66 Q72 52 70 34 Q68 52 80 66 Z" fill="none"/><path d="M58 66 Q68 60 69 30 L71 30 Q72 60 82 66 Z" fill="#c9cdd3" stroke="#8c919b"/>
+<text x="80" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="#12a37a">✓ Good</text><text x="80" y="117" text-anchor="middle" font-size="10" fill="#6b6d7c">shiny little volcano</text>
+<rect x="190" y="70" width="140" height="10" fill="#e9d9b0" stroke="#b49a5a"/><rect x="240" y="66" width="40" height="5" fill="#c8a046"/><rect x="258" y="10" width="4" height="62" fill="#999"/><circle cx="260" cy="50" r="15" fill="#c9cdd3" stroke="#8c919b"/>
+<text x="260" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="#d62728">✗ Blob</text><text x="260" y="117" text-anchor="middle" font-size="10" fill="#6b6d7c">pad not heated, reheat it</text>
+<rect x="370" y="70" width="140" height="10" fill="#e9d9b0" stroke="#b49a5a"/><rect x="420" y="66" width="40" height="5" fill="#c8a046"/><rect x="438" y="10" width="4" height="62" fill="#999"/><path d="M420 66 Q430 62 438 50 L442 50 Q446 60 445 66 Z" fill="#9c9fa6"/><rect x="425" y="60" width="2" height="6" fill="#fff"/>
+<text x="440" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="#d62728">✗ Dull / cracked</text><text x="440" y="117" text-anchor="middle" font-size="10" fill="#6b6d7c">moved while cooling, reheat</text>
+<rect x="550" y="70" width="160" height="10" fill="#e9d9b0" stroke="#b49a5a"/><rect x="575" y="66" width="35" height="5" fill="#c8a046"/><rect x="650" y="66" width="35" height="5" fill="#c8a046"/><path d="M585 66 Q630 44 675 66 Z" fill="#c9cdd3" stroke="#8c919b"/>
+<text x="630" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="#d62728">✗ Accidental bridge</text><text x="630" y="117" text-anchor="middle" font-size="10" fill="#6b6d7c">wick it or drag it apart</text>
+</svg></figure>
+<h2>Your multimeter's two jobs</h2>
+<div class="g64"><div><figure class="svg" style=""><svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+<rect x="20" y="10" width="70" height="110" rx="10" fill="#f2a900"/><rect x="28" y="18" width="54" height="26" fill="#d7f0d0"/><text x="55" y="37" text-anchor="middle" font-size="15" font-family="Consolas, monospace" font-weight="700" fill="#222">•))</text><circle cx="55" cy="72" r="16" fill="#333"/><rect x="53" y="57" width="4" height="13" fill="#fff"/><circle cx="42" cy="106" r="5" fill="#d62728"/><circle cx="68" cy="106" r="5" fill="#222"/><path d="M42 111 Q40 140 110 135" stroke="#d62728" stroke-width="3" fill="none"/><path d="M68 111 Q70 130 120 120" stroke="#222" stroke-width="3" fill="none"/>
+<text x="105" y="35" font-size="13.5" font-weight="700" fill="#1e1f2b">Beep = connected</text><text x="105" y="53" font-size="11" fill="#6b6d7c">dial: continuity</text><text x="105" y="70" font-size="11" fill="#6b6d7c">use with power OFF</text>
+<rect x="230" y="10" width="70" height="110" rx="10" fill="#f2a900"/><rect x="238" y="18" width="54" height="26" fill="#d7f0d0"/><text x="265" y="37" text-anchor="middle" font-size="15" font-family="Consolas, monospace" font-weight="700" fill="#222">3.30</text><circle cx="265" cy="72" r="16" fill="#333"/><rect x="263" y="57" width="4" height="13" fill="#fff"/><circle cx="252" cy="106" r="5" fill="#d62728"/><circle cx="278" cy="106" r="5" fill="#222"/><path d="M252 111 Q250 140 320 135" stroke="#d62728" stroke-width="3" fill="none"/><path d="M278 111 Q280 130 330 120" stroke="#222" stroke-width="3" fill="none"/>
+<text x="315" y="35" font-size="13.5" font-weight="700" fill="#1e1f2b">Reads voltage</text><text x="315" y="53" font-size="11" fill="#6b6d7c">dial: DC volts</text><text x="315" y="70" font-size="11" fill="#6b6d7c">use with power ON</text>
+</svg></figure></div>
+<div><div class="callout check"><b>☑ Before any power goes on</b> set the meter to continuity and touch the probes across power and ground. A beep means a short: find it before plugging in.</div></div></div>
+<div class="footer"><span><b style="color:#f29d00">■</b> Before you start</span><span>NoteFlare · Base Station Build Guide · v1.0.1</span><span>8</span></div></section><section class="page " style="--c:#7b5cd6"><div class="kicker">Part 1 · Print the box</div><h1>Print the box</h1><p class="lead">Both STL files are in the project folder, in millimetres. PLA or PETG; a 0.4 or 0.6 mm nozzle.</p>
+<div class="grid2"><figure style=""><img src="img/box_din.jpg"><figcaption>DIN end: the 17.5 mm hole for the MIDI socket.</figcaption></figure>
+<figure style=""><img src="img/box_usb.jpg"><figcaption>Long side: the USB-C opening. Lid lifted to show its pegs.</figcaption></figure></div>
+<table class="t"><thead><tr><th>File</th><th>How many</th><th>Print it</th><th>Notes</th></tr></thead><tbody><tr><td><b>base_box.stl</b></td><td>1</td><td>open side up, no supports</td><td>The 17.5 mm round DIN hole bridges fine. A 0.6 mm nozzle is fine.</td></tr><tr><td><b>base_lid.stl</b></td><td>1</td><td>outer face down</td><td>Opaque filament, with the music note painted clear in Bambu Studio (the thin note-shaped pocket inside the lid, over the status LED). One colour works too: the note is only 0.8 mm thick.</td></tr><tr><td><b>solder_jig_cradle.stl</b></td><td>1</td><td>as exported, no supports</td><td>Soldering helper for the base board (page 14). Any colour, draft quality.</td></tr></tbody></table>
+<div class="grid2">
+<div><figure style="max-width:3.2in"><img src="img/../../base_lid_plan.png"><figcaption>The lid from above: the note's head sits over the S3-Zero's status LED.</figcaption></figure></div>
+<div><div class="callout tip"><b>✓ Painting the note.</b> In Bambu Studio, use the paint tool on the inside of the lid and fill the note-shaped pocket floor with clear or white filament. Everything else stays opaque.</div>
+<div class="callout check"><b>☑ Check:</b> the LED position comes from a photo (±2 mm), so the note head is large. Hold the lid over the lit board before you glue anything.</div></div>
+</div>
+<div class="footer"><span><b style="color:#7b5cd6">■</b> Part 1 · Print the box</span><span>NoteFlare · Base Station Build Guide · v1.0.1</span><span>9</span></div></section><section class="page " style="--c:#1f6fd1"><div class="kicker">Part 2</div><h1>Build the base station</h1><figure class="svg" style=""><svg viewBox="0 0 720 70" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+<path d="M0 5 L224 5 L238 35 L224 65 L0 65 L14 35 Z" fill="#7b5cd6" opacity="0.25"/>
+<text x="30" y="44" font-size="26" font-weight="800" fill="#fff" opacity="0.25">1</text>
+<text x="56" y="40" font-size="13" font-weight="600" fill="#fff" opacity="0.25">Print the box</text>
+<path d="M240 5 L464 5 L478 35 L464 65 L240 65 L254 35 Z" fill="#1f6fd1" opacity="1"/>
+<text x="270" y="44" font-size="26" font-weight="800" fill="#fff" opacity="1">2</text>
+<text x="296" y="40" font-size="13" font-weight="600" fill="#fff" opacity="1">Build the board</text>
+<path d="M480 5 L704 5 L718 35 L704 65 L480 65 L494 35 Z" fill="#12a37a" opacity="0.25"/>
+<text x="510" y="44" font-size="26" font-weight="800" fill="#fff" opacity="0.25">3</text>
+<text x="536" y="40" font-size="13" font-weight="600" fill="#fff" opacity="0.25">Connect & play</text>
+</svg></figure>
+<p class="lead">The base station turns the keyboard's MIDI cable into radio messages. It's one small perfboard:
+a MIDI socket, a light-based isolator chip, four small parts and the S3-Zero board.</p>
+<figure style=""><img src="img/base_schematic.png"><figcaption>The circuit. You don't need to understand it to build it, but here's what it does, left to right:</figcaption></figure>
+<div class="grid2">
+<div><ul class="bul"><li><b>DIN socket</b>: the keyboard's MIDI OUT cable plugs in here. MIDI is a tiny current loop on pins 4 and 5.</li>
+<li><b>220 Ω + diode</b>: limit that current and protect the chip from a reversed signal.</li>
+<li><b>H11L1</b>: an LED and a light sensor in one chip. The keyboard's electricity never touches your board, so no hum or ground loops.</li>
+<li><b>1 kΩ + 100 nF</b>: the 1 kΩ pulls the output up to 3.3 V; the 100 nF steadies the chip's power.</li>
+<li><b>S3-Zero</b>: reads the notes on its pin 5, talks USB MIDI to your computer, and transmits by radio.</li></ul></div>
+<div><figure style="max-width:2.6in;margin:0 auto"><img src="img/din_pins.png"><figcaption>The DIN socket from above. Only pins 4 and 5 carry the signal.</figcaption></figure></div>
+</div>
+<div class="footer"><span><b style="color:#1f6fd1">■</b> Part 2 · Build the base station</span><span>NoteFlare · Base Station Build Guide · v1.0.1</span><span>10</span></div></section><section class="page " style="--c:#1f6fd1"><div class="kicker">Part 2 · Build the base station</div><h1>Where every part goes (top view)</h1><p class="lead">Board: a whole 3 × 7 cm perfboard (23 holes long × 10 wide), no cutting. DIN socket on the left, USB-C pointing up.</p><figure style=""><img src="img/base_top.png"></figure><table class="t"><thead><tr><th>Part</th><th>Holes</th><th>Look for</th></tr></thead><tbody><tr><td>DIN socket (SDS-50J)</td><td>pins 1–3 down column 2 (<span class=hole>H2</span> <span class=hole>E2</span> <span class=hole>B2</span>), pin 4 <span class=hole>G3</span>, pin 5 <span class=hole>C3</span></td><td>opening faces out past the left edge</td></tr><tr><td>6-pin socket for the H11L1</td><td><span class=hole>D5 E5 F5</span> and <span class=hole>F8 E8 D8</span></td><td>notch toward row A</td></tr><tr><td>R1, 220 Ω (lying flat)</td><td><span class=hole>H4</span> → <span class=hole>D4</span></td><td>red · red · brown</td></tr><tr><td>D1, 1N4148 (standing up)</td><td>stripe end <span class=hole>C5</span>, other leg <span class=hole>C4</span></td><td>black stripe down</td></tr><tr><td>C1, 100 nF (standing up)</td><td><span class=hole>D9</span> / <span class=hole>E9</span></td><td>"104"</td></tr><tr><td>R2, 1 kΩ (lying flat)</td><td><span class=hole>H10</span> → <span class=hole>D10</span></td><td>brown · black · red</td></tr><tr><td>S3-Zero on headers</td><td>columns 17 and 23, rows A–I</td><td>USB-C toward the top (row A) edge</td></tr></tbody></table><div class="callout check"><b>☑ Check:</b> the S3-Zero is turned so its USB-C points up. Column 17 reads 5V GND 3V3 1 2 3 4 5 6 from the top; column 23 reads TX RX 13 ... 7. Keep the four corners clear: the box has posts there and the lid has pegs. Before soldering links j, k and l, read the labels on your board.</div><div class="footer"><span><b style="color:#1f6fd1">■</b> Part 2 · Build the base station</span><span>NoteFlare · Base Station Build Guide · v1.0.1</span><span>11</span></div></section><section class="page " style="--c:#1f6fd1"><div class="kicker">Part 2 · Build the base station</div><h1>The underside: links a to l</h1><p class="lead">Flip the board over (left and right swap). These twelve joins make the circuit.</p><figure style=""><img src="img/base_under.png"></figure><table class="t"><thead><tr><th>Link</th><th>From → to</th><th>What it joins</th><th>How</th><th>Cut wire</th></tr></thead><tbody><tr><td><b>a</b></td><td><span class=hole>H4 → G3</span></td><td>R1 leg to DIN pin 4</td><td>bend over</td><td>—</td></tr><tr><td><b>b</b></td><td><span class=hole>D4 → D5</span></td><td>R1 to chip pin 1</td><td>bend over</td><td>—</td></tr><tr><td><b>c</b></td><td><span class=hole>C5 → D5</span></td><td>diode stripe to chip pin 1</td><td>bend over</td><td>—</td></tr><tr><td><b>d</b></td><td><span class=hole>C4 → C3</span></td><td>diode to DIN pin 5</td><td>bend over</td><td>—</td></tr><tr><td><b>e</b></td><td><span class=hole>C3 → E3 → E5</span></td><td>DIN pin 5 to chip pin 2</td><td>wire</td><td>25 mm</td></tr><tr><td><b>f</b></td><td><span class=hole>D9 → D8</span></td><td>C1 to chip pin 6 (power)</td><td>bend over</td><td>—</td></tr><tr><td><b>g</b></td><td><span class=hole>E9 → E8</span></td><td>C1 to chip pin 5 (ground)</td><td>bend over</td><td>—</td></tr><tr><td><b>h</b></td><td><span class=hole>D10 → D9</span></td><td>R2 to the power side</td><td>bend over</td><td>—</td></tr><tr><td><b>i</b></td><td><span class=hole>H10 → F8</span></td><td>R2 to chip pin 4 (output)</td><td>wire</td><td>20 mm</td></tr><tr><td><b>j</b></td><td><span class=hole>S3-Zero 3V3 (C17) → D10</span></td><td>3.3 V supply</td><td>wire</td><td>35 mm</td></tr><tr><td><b>k</b></td><td><span class=hole>S3-Zero GND (B17) → E9</span></td><td>ground</td><td>wire</td><td>40 mm</td></tr><tr><td><b>l</b></td><td><span class=hole>S3-Zero pin 5 (H17) → H10</span></td><td>MIDI data to the ESP32</td><td>wire</td><td>30 mm</td></tr></tbody></table><div class="callout tip"><b>✓ Wire cut list (30 AWG silicone):</b> e 25 mm, i 20 mm, j 35 mm, k 40 mm, l 30 mm. Each includes 2 mm stripped at both ends and a little slack; red for j (3.3 V), black for k (ground) and any colour for e, i and l make checking easier.</div><div class="footer"><span><b style="color:#1f6fd1">■</b> Part 2 · Build the base station</span><span>NoteFlare · Base Station Build Guide · v1.0.1</span><span>12</span></div></section><section class="page " style="--c:#1f6fd1"><div class="kicker">Part 2 · Build the base station</div><h1>Step by step: parts on the board</h1><div class="step hasv"><div class="num">1</div><div><h3>Mount the DIN socket on the whole board</h3><p>Use the 3 × 7 cm board as it comes: no cutting. Push the DIN socket in from the top,
+opening facing out past the left edge (its front plate hangs about 1.4 mm past the board edge): pins 1–3 go down column 2, pins 4 and 5 into <span class=hole>G3</span> and <span class=hole>C3</span>.</p>
+<p>No drilling: its base is flat. First snip the shield metal off flush: the two short pointed pins between the leads and the flat legs of the bracket at the front. Keep only the 5 leads from the brown board inside.
+Solder all 5 pins. Pins 1–3 only hold it down.</p></div><div class="sv"><img src="img/bs_din.png" style="max-height:1.55in;width:auto;max-width:100%;margin:0 auto;border:1px solid #e3e3ea"></div></div><div class="step hasv"><div class="num">2</div><div><h3>Fit the 6-pin socket (not the chip)</h3><p>Left row in column 5 (<span class=hole>D5 E5 F5</span>), right row in column 8, notch toward row A.
+Solder its 6 pins. The H11L1 goes in later, after a power test.</p></div><div class="sv"><img src="img/bs_socket.png" style="max-height:1.2in;width:auto;max-width:100%;margin:0 auto;border:1px solid #e3e3ea"></div></div><div class="step hasv"><div class="num">3</div><div><h3>Add the four small parts</h3><ul><li>R1 220 Ω flat from <span class=hole>H4</span> to <span class=hole>D4</span>.</li>
+<li>D1 standing on end: stripe end down into <span class=hole>C5</span>, other leg looped over into <span class=hole>C4</span>.</li>
+<li>C1 "104" standing in <span class=hole>D9</span>/<span class=hole>E9</span>.</li>
+<li>R2 1 kΩ flat from <span class=hole>H10</span> to <span class=hole>D10</span>.</li></ul>
+<p><b>Solder them but don't snip the legs yet:</b> you'll bend them over to make the links.</p></div><div class="sv"><img src="img/bs_parts.png" style="max-height:1.55in;width:auto;max-width:100%;margin:0 auto;border:1px solid #e3e3ea"></div></div><div class="step hasv"><div class="num">4</div><div><h3>Sockets for the S3-Zero</h3><p>Solder two 9-pin <b>female header sockets</b> into columns 17 and 23, rows A–I, so the S3-Zero
+plugs in and can be pulled out later. Solder its male headers with the <b>long ends down</b> (below the plastic spacer), then plug it in:
+USB-C pointing up to the row-A edge, 5V/GND/3V3 in column 17. Solder the sockets with the S3-Zero unplugged: the cradle presses on their tops.</p></div><div class="sv"><img src="img/bs_mini.png" style="max-height:1.3in;width:auto;max-width:100%;margin:0 auto;border:1px solid #e3e3ea"></div></div><div class="callout tip"><b>✓ Easiest way:</b> push in every part from steps 1–4, then solder them all at once, upside down, in the printed solder cradle (next page, 14).</div><div class="footer"><span><b style="color:#1f6fd1">■</b> Part 2 · Build the base station</span><span>NoteFlare · Base Station Build Guide · v1.0.1</span><span>13</span></div></section><section class="page " style="--c:#1f6fd1"><div class="kicker">Part 2 · Build the base station</div><h1>Using the solder cradle</h1><p class="lead">A printed tray that holds every part in the board while you solder it upside down. Nothing falls out, and the parts sit flat and square.</p>
+<div class="grid2"><figure style=""><img src="img/jig_empty.jpg"><figcaption>The cradle as printed: a rim for the board's edge, pads that press on each part.</figcaption></figure>
+<figure style=""><img src="img/jig_in_use.jpg"><figcaption>In use: the board lies underside up on the rim, ready to solder.</figcaption></figure></div>
+<div class="step"><div class="num">1</div><div><h3>Print it</h3><p><code>solder_jig_cradle.stl</code>, as exported (open side up), no supports. Any colour; draft quality is fine. "BASE JIG v1.0" is underneath.</p></div></div>
+<div class="step"><div class="num">2</div><div><h3>Push every part in, solder nothing yet</h3><p>From the top of the board: the DIN socket, the 6-pin DIP socket (<b>not</b> the H11L1), R1, D1, C1, R2 and the two 9-pin female sockets (<b>not</b> the S3-Zero), all in the holes from steps 1–4. Splay D1's and C1's legs a little underneath so they can't slide out.</p></div></div>
+<div class="step"><div class="num">3</div><div><h3>Cradle on, then flip</h3><p>Hold the board flat, parts up. Lower the cradle over it upside down: the DIN socket goes into the deep pocket at one end. Squeeze board and cradle together and turn the pair over. Set it down: the board now lies <b>underside up</b> on the cradle's rim.</p></div></div>
+<div class="step"><div class="num">4</div><div><h3>Check it sits flat</h3><p>The board should rest on the rim all the way round and not rock. If it rocks, a part isn't pushed fully home or the cradle is the wrong way round: lift, fix, flip again.</p></div></div>
+<div class="step"><div class="num">5</div><div><h3>Solder, then the links</h3><p>Solder every pin, then make links a–l (page 12) while the board is still in the cradle. Lift it out by the finger notches in the long sides.</p></div></div>
+<div class="callout note"><b>ℹ The header jig</b> (<code>solder_jig_headers.stl</code>, "ZERO v1.0" on its side) is from an earlier build where the S3-Zero was soldered straight to the board. With the plug-in sockets in this version you don't need it.</div>
+<div class="footer"><span><b style="color:#1f6fd1">■</b> Part 2 · Build the base station</span><span>NoteFlare · Base Station Build Guide · v1.0.1</span><span>14</span></div></section><section class="page " style="--c:#1f6fd1"><div class="kicker">Part 2 · Build the base station</div><h1>Step by step: links and safety checks</h1><div class="step"><div class="num">5</div><div><h3>Make links a–l on the underside</h3><p>Flip the board and follow the <b>underside view</b> (page 12).</p>
+<ul><li><b>Neighbouring holes</b> (a, b, c, d, f, g, h): bend the part's leg over to the next hole and solder.</li>
+<li><b>Longer runs</b>: 30 AWG silicone wire, cut to e 25 mm, i 20 mm, j 35 mm, k 40 mm, l 30 mm; strip 2 mm at each end.</li>
+<li>For j, k and l use the labels <b>3V3</b>, <b>GND</b> and <b>5</b> printed on your S3-Zero.</li></ul>
+<p>Snip the spare leg ends when everything's done.</p><div class="below" style="max-width:100%"><svg viewBox="0 0 720 120" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+<rect x="5" y="15" width="165" height="60" rx="8" fill="#e9d9b0"/><circle cx="40" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="40" cy="40" r="2.5" fill="#5b4a2a"/><circle cx="66" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="66" cy="40" r="2.5" fill="#5b4a2a"/><circle cx="92" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="92" cy="40" r="2.5" fill="#5b4a2a"/><circle cx="118" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="118" cy="40" r="2.5" fill="#5b4a2a"/>
+<path d="M40 40 L66 40" stroke="#bbb" stroke-width="4" stroke-linecap="round"/>
+<circle cx="40" cy="40" r="7" fill="#c9cdd3"/><circle cx="66" cy="40" r="7" fill="#c9cdd3"/>
+<text x="87" y="95" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e1f2b">1. Bend the leg over</text>
+<text x="87" y="111" text-anchor="middle" font-size="10" fill="#6b6d7c">to the next hole, solder both</text>
+<rect x="185" y="15" width="165" height="60" rx="8" fill="#e9d9b0"/><circle cx="220" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="220" cy="40" r="2.5" fill="#5b4a2a"/><circle cx="246" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="246" cy="40" r="2.5" fill="#5b4a2a"/><circle cx="272" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="272" cy="40" r="2.5" fill="#5b4a2a"/><circle cx="298" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="298" cy="40" r="2.5" fill="#5b4a2a"/>
+<rect x="218" y="32" width="30" height="16" rx="8" fill="#c9cdd3"/>
+<text x="267" y="95" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e1f2b">2. Solder bridge</text>
+<text x="267" y="111" text-anchor="middle" font-size="10" fill="#6b6d7c">blob across two neighbours</text>
+<rect x="365" y="15" width="165" height="60" rx="8" fill="#e9d9b0"/><circle cx="392" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="392" cy="40" r="2.5" fill="#5b4a2a"/><circle cx="419" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="419" cy="40" r="2.5" fill="#5b4a2a"/><circle cx="446" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="446" cy="40" r="2.5" fill="#5b4a2a"/><circle cx="473" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="473" cy="40" r="2.5" fill="#5b4a2a"/><circle cx="500" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="500" cy="40" r="2.5" fill="#5b4a2a"/>
+<line x1="388" y1="40" x2="504" y2="40" stroke="#bbb" stroke-width="3.5"/>
+<circle cx="392" cy="40" r="5.5" fill="#c9cdd3"/><circle cx="419" cy="40" r="5.5" fill="#c9cdd3"/><circle cx="446" cy="40" r="5.5" fill="#c9cdd3"/><circle cx="473" cy="40" r="5.5" fill="#c9cdd3"/><circle cx="500" cy="40" r="5.5" fill="#c9cdd3"/>
+<text x="447" y="95" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e1f2b">3. Bare-lead rail</text>
+<text x="447" y="111" text-anchor="middle" font-size="10" fill="#6b6d7c">snipped leg along a row</text>
+<rect x="545" y="15" width="170" height="60" rx="8" fill="#e9d9b0"/><circle cx="570" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="570" cy="40" r="2.5" fill="#5b4a2a"/><circle cx="599" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="599" cy="40" r="2.5" fill="#5b4a2a"/><circle cx="628" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="628" cy="40" r="2.5" fill="#5b4a2a"/><circle cx="657" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="657" cy="40" r="2.5" fill="#5b4a2a"/><circle cx="686" cy="40" r="8" fill="#c8a046" stroke="#8a6a3a"/><circle cx="686" cy="40" r="2.5" fill="#5b4a2a"/>
+<path d="M570 40 Q627 0 686 40" fill="none" stroke="#1f6fd1" stroke-width="5" stroke-linecap="round"/>
+<circle cx="570" cy="40" r="5" fill="#c9cdd3"/><circle cx="686" cy="40" r="5" fill="#c9cdd3"/>
+<text x="630" y="95" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e1f2b">4. Insulated wire</text>
+<text x="630" y="111" text-anchor="middle" font-size="10" fill="#6b6d7c">30 AWG for longer jumps</text>
+</svg></div></div></div><div class="step"><div class="num">6</div><div><h3>Check for shorts (power off)</h3><p>Meter on continuity:</p>
+<ul><li>3V3 to GND: <b>must not beep</b>.</li><li>DIN pin 4 to DIN pin 5: <b>must not beep</b>.</li></ul>
+<p>A beep means a solder bridge: look along that path under a light.</p><div class="below" style="max-width:60%"><svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+<rect x="20" y="10" width="70" height="110" rx="10" fill="#f2a900"/><rect x="28" y="18" width="54" height="26" fill="#d7f0d0"/><text x="55" y="37" text-anchor="middle" font-size="15" font-family="Consolas, monospace" font-weight="700" fill="#222">•))</text><circle cx="55" cy="72" r="16" fill="#333"/><rect x="53" y="57" width="4" height="13" fill="#fff"/><circle cx="42" cy="106" r="5" fill="#d62728"/><circle cx="68" cy="106" r="5" fill="#222"/><path d="M42 111 Q40 140 110 135" stroke="#d62728" stroke-width="3" fill="none"/><path d="M68 111 Q70 130 120 120" stroke="#222" stroke-width="3" fill="none"/>
+<text x="105" y="35" font-size="13.5" font-weight="700" fill="#1e1f2b">Beep = connected</text><text x="105" y="53" font-size="11" fill="#6b6d7c">dial: continuity</text><text x="105" y="70" font-size="11" fill="#6b6d7c">use with power OFF</text>
+<rect x="230" y="10" width="70" height="110" rx="10" fill="#f2a900"/><rect x="238" y="18" width="54" height="26" fill="#d7f0d0"/><text x="265" y="37" text-anchor="middle" font-size="15" font-family="Consolas, monospace" font-weight="700" fill="#222">3.30</text><circle cx="265" cy="72" r="16" fill="#333"/><rect x="263" y="57" width="4" height="13" fill="#fff"/><circle cx="252" cy="106" r="5" fill="#d62728"/><circle cx="278" cy="106" r="5" fill="#222"/><path d="M252 111 Q250 140 320 135" stroke="#d62728" stroke-width="3" fill="none"/><path d="M278 111 Q280 130 330 120" stroke="#222" stroke-width="3" fill="none"/>
+<text x="315" y="35" font-size="13.5" font-weight="700" fill="#1e1f2b">Reads voltage</text><text x="315" y="53" font-size="11" fill="#6b6d7c">dial: DC volts</text><text x="315" y="70" font-size="11" fill="#6b6d7c">use with power ON</text>
+</svg></div></div></div><div class="step hasv"><div class="num">7</div><div><h3>Power test, then fit the chip</h3><p>Plug USB in. Meter on DC volts: measure between socket pins 6 and 5. You should see about
+<b>3.3 V</b>. Unplug, then press the H11L1 in with its dot at pin 1 (the notch end, toward row A).</p></div><div class="sv"><svg viewBox="0 0 170 100" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+<rect x="57" y="8" width="8" height="10" fill="#aaa"/><rect x="57" y="62" width="8" height="10" fill="#aaa"/>
+<rect x="79" y="8" width="8" height="10" fill="#aaa"/><rect x="79" y="62" width="8" height="10" fill="#aaa"/>
+<rect x="101" y="8" width="8" height="10" fill="#aaa"/><rect x="101" y="62" width="8" height="10" fill="#aaa"/>
+<rect x="45" y="16" width="80" height="48" rx="4" fill="#222"/>
+<path d="M45 32 A8 8 0 0 1 45 48" fill="#555"/>
+<circle cx="56" cy="56" r="3.5" fill="#888"/>
+<text x="41" y="60" text-anchor="end" font-size="10" fill="#6b6d7c">pin 1</text>
+<text x="85" y="44" text-anchor="middle" font-size="10" fill="#ccc">H11L1</text>
+<text x="85" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="#1e1f2b">notch + dot = pin 1 end</text>
+</svg></div></div><div class="callout warn"><b>⚠ Why the order matters:</b> testing the socket before the chip goes in means a wiring mistake can't damage the chip.</div><div class="footer"><span><b style="color:#1f6fd1">■</b> Part 2 · Build the base station</span><span>NoteFlare · Base Station Build Guide · v1.0.1</span><span>15</span></div></section><section class="page " style="--c:#1f6fd1"><div class="kicker">Part 2 · Build the base station</div><h1>Flash and test the base station</h1><p class="lead">Install the Arduino IDE, then the "esp32" boards package (version 3.3.7) from the Boards Manager.</p>
+<div class="grid2"><div><table class="t"><thead><tr><th>Arduino IDE setting (Tools menu)</th><th>Value</th></tr></thead><tbody><tr><td>Board</td><td>ESP32S3 Dev Module</td></tr><tr><td>USB Mode</td><td><b>USB-OTG (TinyUSB)</b></td></tr><tr><td>USB CDC On Boot</td><td><b>Disabled</b></td></tr><tr><td>Upload Mode</td><td>USB-OTG CDC (TinyUSB)</td></tr><tr><td>Flash Size</td><td>4MB</td></tr><tr><td>PSRAM</td><td>Disabled</td></tr></tbody></table>
+<p>Open <code>firmware/base_station/base_station.ino</code>.</p></div>
+<div><div class="callout note"><b>ℹ USB Mode matters.</b> Without TinyUSB the computer won't see a MIDI device. Keep USB CDC On Boot <b>Disabled</b>: the sketch won't compile otherwise.</div>
+<div class="callout check"><b>☑ Check:</b> the status LED pin is set to GPIO21 for the ESP32-S3-Zero. On some Zero clones red and green are swapped, so a DIN note may flash red.</div></div></div>
+<h2><span class="pill">8</span>First upload only: put it in download mode</h2>
+<figure class="svg" style=""><svg viewBox="0 0 720 130" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+<rect x="8" y="8" width="128" height="80" rx="8" fill="#1d2a4a"/>
+<rect x="100" y="36" width="40" height="24" rx="4" fill="#bfc4cc"/>
+<rect x="12" y="34" width="28" height="28" rx="4" fill="#9aa4b4"/><circle cx="26" cy="48" r="9" fill="#e0337a"/><text x="26" y="74" text-anchor="middle" font-size="9.5" fill="#cfd6e4">BOOT</text>
+<text x="26" y="30" text-anchor="middle" font-size="9" font-weight="700" fill="#ffb3d1">HOLD</text>
+<rect x="56" y="34" width="28" height="28" rx="4" fill="#9aa4b4"/><circle cx="70" cy="48" r="9" fill="#d7dbe2"/><text x="70" y="74" text-anchor="middle" font-size="9.5" fill="#cfd6e4">RST</text>
+<circle cx="20" cy="106" r="11" fill="#1f6fd1"/><text x="20" y="110.5" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">1</text>
+<text x="36" y="111" font-size="12.5" font-weight="600" fill="#1e1f2b">Hold BOOT</text>
+<rect x="152" y="8" width="128" height="80" rx="8" fill="#1d2a4a"/>
+<rect x="244" y="36" width="40" height="24" rx="4" fill="#bfc4cc"/>
+<rect x="156" y="34" width="28" height="28" rx="4" fill="#9aa4b4"/><circle cx="170" cy="48" r="9" fill="#e0337a"/><text x="170" y="74" text-anchor="middle" font-size="9.5" fill="#cfd6e4">BOOT</text>
+<text x="170" y="30" text-anchor="middle" font-size="9" font-weight="700" fill="#ffb3d1">HOLD</text>
+<rect x="200" y="34" width="28" height="28" rx="4" fill="#9aa4b4"/><circle cx="214" cy="48" r="9" fill="#e0337a"/><text x="214" y="74" text-anchor="middle" font-size="9.5" fill="#cfd6e4">RST</text>
+<text x="214" y="30" text-anchor="middle" font-size="9" font-weight="700" fill="#ffb3d1">TAP</text>
+<circle cx="164" cy="106" r="11" fill="#1f6fd1"/><text x="164" y="110.5" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">2</text>
+<text x="180" y="111" font-size="12.5" font-weight="600" fill="#1e1f2b">Tap RESET</text>
+<rect x="296" y="8" width="128" height="80" rx="8" fill="#1d2a4a"/>
+<rect x="388" y="36" width="40" height="24" rx="4" fill="#bfc4cc"/>
+<rect x="300" y="34" width="28" height="28" rx="4" fill="#9aa4b4"/><circle cx="314" cy="48" r="9" fill="#d7dbe2"/><text x="314" y="74" text-anchor="middle" font-size="9.5" fill="#cfd6e4">BOOT</text>
+<rect x="344" y="34" width="28" height="28" rx="4" fill="#9aa4b4"/><circle cx="358" cy="48" r="9" fill="#d7dbe2"/><text x="358" y="74" text-anchor="middle" font-size="9.5" fill="#cfd6e4">RST</text>
+<circle cx="308" cy="106" r="11" fill="#1f6fd1"/><text x="308" y="110.5" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">3</text>
+<text x="324" y="111" font-size="12.5" font-weight="600" fill="#1e1f2b">Let go of BOOT</text>
+<rect x="440" y="8" width="128" height="80" rx="8" fill="#1d2a4a"/>
+<rect x="532" y="36" width="40" height="24" rx="4" fill="#bfc4cc"/>
+<rect x="454" y="28" width="66" height="40" rx="6" fill="#fff"/><path d="M487 58 L487 38 M478 46 L487 37 L496 46" stroke="#12a37a" stroke-width="5" fill="none" stroke-linecap="round"/>
+<circle cx="452" cy="106" r="11" fill="#1f6fd1"/><text x="452" y="110.5" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">4</text>
+<text x="468" y="111" font-size="12.5" font-weight="600" fill="#1e1f2b">Click Upload</text>
+<rect x="584" y="8" width="128" height="80" rx="8" fill="#1d2a4a"/>
+<rect x="676" y="36" width="40" height="24" rx="4" fill="#bfc4cc"/>
+<rect x="588" y="34" width="28" height="28" rx="4" fill="#9aa4b4"/><circle cx="602" cy="48" r="9" fill="#d7dbe2"/><text x="602" y="74" text-anchor="middle" font-size="9.5" fill="#cfd6e4">BOOT</text>
+<rect x="632" y="34" width="28" height="28" rx="4" fill="#9aa4b4"/><circle cx="646" cy="48" r="9" fill="#e0337a"/><text x="646" y="74" text-anchor="middle" font-size="9.5" fill="#cfd6e4">RST</text>
+<text x="646" y="30" text-anchor="middle" font-size="9" font-weight="700" fill="#ffb3d1">TAP</text>
+<circle cx="596" cy="106" r="11" fill="#1f6fd1"/><text x="596" y="110.5" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">5</text>
+<text x="612" y="111" font-size="12.5" font-weight="600" fill="#1e1f2b">Tap RESET</text>
+</svg><figcaption>After the first time, uploads reset the board by themselves.</figcaption></figure>
+<h2><span class="pill">8</span>Play some notes</h2>
+<div class="g64"><div class="term"><span class="dim">Serial Monitor · port "NoteFlare"</span><br>
+DIN&nbsp; note on &nbsp; ch&nbsp; 1&nbsp; C4 (60)&nbsp; vel 100<br>DIN&nbsp; note off&nbsp; ch&nbsp; 1&nbsp; C4 (60)<br>
+DIN&nbsp; note on &nbsp; ch&nbsp; 1&nbsp; E4 (64)&nbsp; vel 87<br>DIN&nbsp; note on &nbsp; ch&nbsp; 1&nbsp; G4 (67)&nbsp; vel 92</div>
+<div><p><b>Status LED</b></p><span class="led"><i style="background:#33d17a"></i>flash: DIN note</span><br><span class="led"><i style="background:#3a7bff"></i>flash: USB note</span><br>
+<span class="led"><i style="background:#e02828"></i>solid: radio failed</span></div></div>
+<div class="grid2">
+<div><div class="callout tip"><b>✓ Nothing printed?</b> Check the cable goes from the keyboard's MIDI <b>OUT</b>. Still nothing: swap the two wires/links to DIN pins 4 and 5. Garbled note names: check R2 and the pin-5 wire.</div></div>
+<div><h2 style="margin-top:4px"><span class="pill">9</span>Check the DAW</h2><p>"NoteFlare" should show up as a MIDI <b>input</b>
+(your keyboard, passed through) and an <b>output</b> (notes sent to it flash the LED blue).</p></div></div>
+<div class="footer"><span><b style="color:#1f6fd1">■</b> Part 2 · Build the base station</span><span>NoteFlare · Base Station Build Guide · v1.0.1</span><span>16</span></div></section><section class="page " style="--c:#1f6fd1"><div class="kicker">Part 2 · Build the base station</div><h1>Box it up</h1><p class="lead">78 × 35 × 34 mm outside. No screws: the lid snaps on, and pegs and a tab under it hold the board and the DIN socket in place.</p>
+<div class="grid2"><figure style=""><img src="img/box_din.jpg"><figcaption>DIN end: 17.5 mm hole. The socket's front plate sits behind the wall.</figcaption></figure><figure style=""><img src="img/box_usb.jpg"><figcaption>Long side: opening for the S3-Zero's USB-C. Lid lifted to show its pegs.</figcaption></figure></div>
+<div class="step"><div class="num">A</div><div><h3>Drop the board in</h3><p>Lower the finished board in flat, DIN end first: the socket's front plate slides down against the inside of the end wall, and the board sits on the four corner posts. The USB-C lines up with the opening in the long side.</p></div></div>
+<div class="step"><div class="num">B</div><div><h3>Test before closing</h3><p>Plug in a MIDI cable and the USB-C cable and check it works (page 16) with the lid off.</p></div></div>
+<div class="step"><div class="num">C</div><div><h3>Snap the lid on</h3><p>Press it down until it clicks on both long sides. Its four pegs press the board onto the posts, and the tab at the DIN end drops in behind the socket's front plate. The music note in the lid sits over the status LED. To open, pry up at the notch on the DIN end.</p></div></div>
+<div class="callout tip"><b>✓ Finishing touches:</b> the walls are debossed "MIDI IN" and "USB / POWER + MIDI" (the one USB-C cable powers the box and carries USB MIDI to and from a computer or DAW), with "NoteFlare v1.0" underneath. The small notch at the top of the MIDI hole shows which way the plug goes: key (the arrow or bump on the plug) up. If the lid is loose, a drop of glue on one peg keeps it shut.</div>
+<div class="callout note"><b>ℹ Antenna:</b> the S3-Zero's antenna end points across the box at the plain long wall. Keep metal away from that side.</div>
+<div class="footer"><span><b style="color:#1f6fd1">■</b> Part 2 · Build the base station</span><span>NoteFlare · Base Station Build Guide · v1.0.1</span><span>17</span></div></section><section class="page " style="--c:#12a37a"><div class="kicker">Part 3</div><h1>Connect &amp; play</h1><figure class="svg" style=""><svg viewBox="0 0 720 70" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+<path d="M0 5 L224 5 L238 35 L224 65 L0 65 L14 35 Z" fill="#7b5cd6" opacity="0.25"/>
+<text x="30" y="44" font-size="26" font-weight="800" fill="#fff" opacity="0.25">1</text>
+<text x="56" y="40" font-size="13" font-weight="600" fill="#fff" opacity="0.25">Print the box</text>
+<path d="M240 5 L464 5 L478 35 L464 65 L240 65 L254 35 Z" fill="#1f6fd1" opacity="0.25"/>
+<text x="270" y="44" font-size="26" font-weight="800" fill="#fff" opacity="0.25">2</text>
+<text x="296" y="40" font-size="13" font-weight="600" fill="#fff" opacity="0.25">Build the board</text>
+<path d="M480 5 L704 5 L718 35 L704 65 L480 65 L494 35 Z" fill="#12a37a" opacity="1"/>
+<text x="510" y="44" font-size="26" font-weight="800" fill="#fff" opacity="1">3</text>
+<text x="536" y="40" font-size="13" font-weight="600" fill="#fff" opacity="1">Connect & play</text>
+</svg></figure>
+<p class="lead">The base station is built and tested. Here's how it fits into your setup.</p>
+<h2>With a DAW</h2><figure class="svg" style=""><svg viewBox="0 0 720 150" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#555"/></marker></defs>
+<rect x="10" y="45" width="150" height="50" rx="10" fill="#f3f3f7" stroke="#cfcfdc"/><text x="85" y="76" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1f2b">Keyboard</text>
+<rect x="190" y="45" width="150" height="50" rx="10" fill="#e8f0fd" stroke="#cfcfdc"/><text x="265" y="76" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1f2b">Base station</text>
+<rect x="370" y="45" width="150" height="50" rx="10" fill="#f3f3f7" stroke="#cfcfdc"/><text x="445" y="76" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1f2b">DAW</text>
+<rect x="550" y="45" width="150" height="50" rx="10" fill="#fde8f1" stroke="#cfcfdc"/><text x="625" y="76" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1f2b">Glasses</text>
+<path d="M160 70 L188 70" stroke="#555" stroke-width="2.5" marker-end="url(#ar)"/>
+<path d="M340 60 L368 60" stroke="#1f6fd1" stroke-width="2.5" marker-end="url(#ar)"/>
+<path d="M368 82 L342 82" stroke="#12a37a" stroke-width="2.5" marker-end="url(#ar)"/>
+<path d="M265 45 Q440 8 622 43" stroke="#e0337a" stroke-width="2.5" fill="none" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<text x="440" y="14" text-anchor="middle" font-size="12.5" fill="#e0337a">radio: keyboard + DAW notes, merged</text>
+<text x="200" y="120" font-size="12.5" fill="#1f6fd1">record: enable "NoteFlare" as a MIDI input</text>
+<text x="200" y="140" font-size="12.5" fill="#12a37a">playback: set a track&#8217;s MIDI output to "NoteFlare"</text>
+</svg></figure>
+<p>The base station shows up as a USB MIDI device called <b>"NoteFlare"</b>. Enable it as an input to record what you play on the
+keyboard (it's passed through). Set a track's MIDI output to it and the lights follow playback too. Keyboard and DAW notes are merged.</p>
+<div class="grid2">
+<div><h2>The settings page</h2><p>Out of the box the base starts its own Wi-Fi hotspot, <b>NoteFlare-XXXX</b> (password <code>noteflare</code>).
+Join it from your phone and the settings page opens; later, on your home Wi-Fi, it's at <code>http://noteflare.local</code>.
+There you choose where notes go (glasses, a WLED strip or both), the look, MIDI channels, and knob mappings.</p>
+<div class="callout note"><b>ℹ The NoteFlare User Guide</b> covers every setting, WLED strips, and using it with an MPK mini, SP-404MKII, APC40 or Ableton Live.</div></div>
+<div><h2>Firmware settings</h2><p>Nearly everything is on the settings page. At the top of <code>base_station.ino</code> the only value you might change is
+<code>GROUP</code>, if two rigs share a room: it must match the glasses.</p>
+<div class="callout tip"><b>✓ Next:</b> build a wearable for it (the Urchin pendant or the Arpeggio cuff, each with its own build guide), or point the base at a WLED strip from the settings page.</div></div>
+</div>
+<div class="footer"><span><b style="color:#12a37a">■</b> Part 3 · Connect & play</span><span>NoteFlare · Base Station Build Guide · v1.0.1</span><span>18</span></div></section><section class="page " style="--c:#555a6e"><div class="kicker">Reference</div><h1>Troubleshooting</h1><p class="lead">Find the symptom, try the fix. Most problems are one swapped wire or one solder bridge.</p><table class="t"><thead><tr><th>Symptom</th><th>Try this</th></tr></thead><tbody><tr><td>Nothing in the Serial Monitor when you play</td><td>Cable must come from the keyboard's MIDI OUT. Swap the wires to DIN pins 4 and 5.</td></tr><tr><td>Note names are garbled</td><td>Check R2 (1 kΩ pull-up) and the wire to pin 5 (link l).</td></tr><tr><td>Status LED solid red</td><td>The radio didn't start. Unplug, replug, re-upload.</td></tr><tr><td>No "NoteFlare" port in the DAW</td><td>USB Mode must be USB-OTG (TinyUSB). Use a data cable, not a charge-only one.</td></tr><tr><td>First upload fails</td><td>Do the BOOT / RESET sequence (page 16).</td></tr><tr><td>Board doesn't sit flat in the box</td><td>Check nothing under the board is taller than the corner posts; trim long legs.</td></tr><tr><td>Lid won't click on</td><td>A peg is landing on a part: check the four board corners are clear.</td></tr><tr><td>Can't find the settings page</td><td>Join the NoteFlare-XXXX hotspot (password noteflare); the page opens by itself, or browse to 192.168.4.1.</td></tr><tr><td>A meter check beeps where it shouldn't</td><td>Look for a solder bridge or a stray leg along that path. Fix it before powering up.</td></tr></tbody></table><div class="callout tip"><b>✓ Golden rule:</b> change one thing at a time, and re-test after each change.</div><div class="footer"><span><b style="color:#555a6e">■</b> Reference</span><span>NoteFlare · Base Station Build Guide · v1.0.1</span><span>19</span></div></section><section class="page " style="--c:#555a6e"><div class="kicker">Reference</div><h1>Quick reference card</h1><p class="lead">Print this page and keep it on the bench.</p>
+<div class="grid2">
+<div><h2><span class="pill" style="background:#1f6fd1">Base</span>Pins that matter</h2>
+<table class="t"><thead><tr><th>Signal</th><th>Where</th></tr></thead><tbody><tr><td>MIDI in</td><td>DIN 4 → 220 Ω → H11L1 pin 1; DIN 5 → pin 2</td></tr><tr><td>Diode</td><td>across pins 1–2, stripe to pin 1</td></tr><tr><td>Chip power</td><td>pin 6 → 3V3, pin 5 → GND, 100 nF between</td></tr><tr><td>Output</td><td>pin 4 → S3-Zero pin 5, 1 kΩ up to 3V3</td></tr></tbody></table>
+<h2><span class="pill" style="background:#1f6fd1">Base</span>Status LED</h2>
+<p><span class="led"><i style="background:#33d17a"></i>DIN note</span><span class="led"><i style="background:#3a7bff"></i>USB note</span><span class="led"><i style="background:#e02828"></i>solid: radio failed</span></p></div>
+<div><h2><span class="pill" style="background:#1f6fd1">Base</span>Links a–l</h2>
+<table class="t"><thead><tr><th>Link</th><th>From → to</th><th>Wire</th></tr></thead><tbody><tr><td><b>a</b></td><td>H4 → G3</td><td>—</td></tr><tr><td><b>b</b></td><td>D4 → D5</td><td>—</td></tr><tr><td><b>c</b></td><td>C5 → D5</td><td>—</td></tr><tr><td><b>d</b></td><td>C4 → C3</td><td>—</td></tr><tr><td><b>e</b></td><td>C3 → E3 → E5</td><td>25 mm</td></tr><tr><td><b>f</b></td><td>D9 → D8</td><td>—</td></tr><tr><td><b>g</b></td><td>E9 → E8</td><td>—</td></tr><tr><td><b>h</b></td><td>D10 → D9</td><td>—</td></tr><tr><td><b>i</b></td><td>H10 → F8</td><td>20 mm</td></tr><tr><td><b>j</b></td><td>S3-Zero 3V3 (C17) → D10</td><td>35 mm</td></tr><tr><td><b>k</b></td><td>S3-Zero GND (B17) → E9</td><td>40 mm</td></tr><tr><td><b>l</b></td><td>S3-Zero pin 5 (H17) → H10</td><td>30 mm</td></tr></tbody></table></div>
+</div>
+<h2>Before every show</h2>
+<ul class="chk"><li>Base plugged in; status LED flashes when you play</li><li>DAW sees "NoteFlare" as input and output</li><li>Settings page reachable (hotspot or noteflare.local)</li><li>Quick play test in the actual room</li></ul>
+<div class="footer"><span><b style="color:#555a6e">■</b> Reference</span><span>NoteFlare · Base Station Build Guide · v1.0.1</span><span>20</span></div></section></body></html>
