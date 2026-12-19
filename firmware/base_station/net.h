@@ -152,6 +152,7 @@ void startMdns() {
 }
 
 void startHotspot() {
+  radioPause(15000);   // the switch to the hotspot channel is not a dead radio
   WiFi.setAutoReconnect(false);
   WiFi.disconnect();
   WiFi.mode(WIFI_AP_STA);
@@ -331,6 +332,7 @@ void handleScan() {
   if (n == WIFI_SCAN_RUNNING) return sendJson("{\"busy\":true}");
   if (n < 0 || web.hasArg("new")) {
     WiFi.scanDelete();
+    radioPause(15000);   // the scan hops channels: failed glasses sends meanwhile are not a dead radio
     WiFi.scanNetworks(true);
     return sendJson("{\"busy\":true}");
   }
@@ -470,6 +472,7 @@ void networkLoop(uint32_t now) {
           ((cfg.mode == MODE_WLED && now - netSince > RETRY_MS && now - lastActivity > 10000) ||
            (cfg.mode == MODE_BOTH && now - netSince > RETRY_BOTH_MS && now - lastActivity > 60000))) {
         netSince = now;
+        radioPause(15000);   // the join scan leaves channel 1 for a while
         WiFi.begin(cfg.wifiSsid.c_str(), cfg.wifiPass.c_str());
       }
       if (cfg.mode != MODE_GLASSES && WiFi.status() == WL_CONNECTED) wentOnline();
