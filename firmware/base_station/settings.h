@@ -6,6 +6,7 @@
 // means adding a member to Settings and one row to FIELDS.
 #pragma once
 #include <Preferences.h>
+#include "src/settings_rules.h"
 
 const uint16_t MAX_LEDS = 1200;   // longest WLED range the base will drive (3 DDP packets per frame)
 
@@ -205,16 +206,42 @@ String setField(const Field &f, String v) {
   return "?";
 }
 
+String settingsBad;   // keys whose stored value was out of range at start-up (shown in "status"); defaults used
+
 void loadSettings() {
   prefs.begin("piano", true);
   for (const Field &f : FIELDS) {
     if (!prefs.isKey(f.key)) continue;
+    bool ok = true;
     switch (f.type) {
-      case F_U8:    *(uint8_t *)f.ptr  = prefs.getUChar(f.key);  break;
-      case F_U16:   *(uint16_t *)f.ptr = prefs.getUShort(f.key); break;
-      case F_BOOL:  *(bool *)f.ptr     = prefs.getBool(f.key);   break;
-      case F_STR:   *(String *)f.ptr   = prefs.getString(f.key); break;
-      case F_COLOR: *(uint32_t *)f.ptr = prefs.getUInt(f.key);   break;
+      case F_U8: {
+        uint8_t v = prefs.getUChar(f.key);
+        if ((ok = nf::loadedNumberOk(v, f.lo, f.hi, f.nameCount))) *(uint8_t *)f.ptr = v;
+        break;
+      }
+      case F_U16: {
+        uint16_t v = prefs.getUShort(f.key);
+        if ((ok = nf::loadedNumberOk(v, f.lo, f.hi, f.nameCount))) *(uint16_t *)f.ptr = v;
+        break;
+      }
+      case F_BOOL:  *(bool *)f.ptr = prefs.getBool(f.key); break;
+      case F_STR: {
+        String v = prefs.getString(f.key);
+        nf::TextRule rule = f.ptr == &cfg.pin ? nf::TextRule::DIGITS
+                          : f.ptr == &cfg.hostname ? nf::TextRule::HOSTNAME : nf::TextRule::ANY;
+        if ((ok = nf::loadedTextOk(v.c_str(), v.length(), f.lo, f.hi, rule))) *(String *)f.ptr = v;
+        break;
+      }
+      case F_COLOR: {
+        uint32_t v = prefs.getUInt(f.key);
+        if ((ok = nf::loadedColorOk(v))) *(uint32_t *)f.ptr = v;
+        break;
+      }
+    }
+    if (!ok) {   // keep the default, and write it back with the next save
+      settingsBad += settingsBad.length() ? "," : "";
+      settingsBad += f.key;
+      settingsDirtyAt = 1;
     }
   }
   prefs.end();
@@ -225,7 +252,10 @@ void loadSettings() {
 
 uint32_t settingsSavedAt = 0;   // the status LED blinks white twice after a save
 
+bool settingsFrozen = false;   // set by resetSettings(): nothing may write the old settings back before the restart
+
 void saveSettings() {
+  if (settingsFrozen) return;
   settingsSavedAt = millis();
   prefs.begin("piano", false);
   for (const Field &f : FIELDS) {
@@ -241,7 +271,11 @@ void saveSettings() {
   settingsDirtyAt = 0;
 }
 
+// Factory reset. The caller restarts the base soon after; until then saveSettings() does nothing, so a
+// change still waiting to be saved (settingsDirtyAt) can't put the old settings back.
 void resetSettings() {
+  settingsFrozen = true;
+  settingsDirtyAt = 0;
   prefs.begin("piano", false);
   prefs.clear();
   prefs.end();

@@ -215,6 +215,7 @@ String statusJson() {
   s += ",\"map_learn\":" + String(mapLearn);
   s += ",\"cfg_rev\":" + String(cfgRev);
   s += ",\"locked\":" + String(cfg.pin.length() ? "true" : "false");
+  if (settingsBad.length()) s += ",\"bad_settings\":\"" + jsonEscape(settingsBad) + "\"";
   s += ",\"blackout\":" + String(blackout ? "true" : "false");
   s += ",\"effect_now\":" + String(effectOverride >= 0 ? effectOverride : cfg.effect);
   s += ",\"bright_now\":" + String(brightnessOverride >= 0 ? brightnessOverride : cfg.brightness);

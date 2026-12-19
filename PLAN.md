@@ -19,7 +19,7 @@ checks collect in "Bench checklist" below for the end.
 |---|---|---|---|
 | 1 | #14 (tests part) | `tests/harness.h`, `tests/run_tests.ps1`, `tools/build.ps1`; move the DIN parser into `src/midi_parser.*` (behaviour unchanged) with tests | done |
 | 2 | #7, #6 | Arm sensing on two 0xFE within 1 s; timeout clears DIN only. Tests | done |
-| 3 | #4, #5 | `settingsFrozen`; range-check loaded settings (`src/settings_rules.*`, tests) | todo |
+| 3 | #4, #5 | `settingsFrozen`; range-check loaded settings (`src/settings_rules.*`, tests) | done |
 | 4 | #8, #10 | Read once / `portMUX` around drum ring / `beatStrong` before `beatSeq`; Both mode 40 fps for every frame | todo |
 | 5 | #1, #2 | Always the hidden one-time update network; offer built locally, published under a lock | todo |
 | 6 | #3 | `radioPause()` around scans and AP switches; radio health in `src/radio_health.h` with tests | todo |
@@ -41,3 +41,6 @@ Filled in as rows land: what to check on a real base, and what each row could no
 - [ ] Row 2: keyboard that sends Active Sensing (most Yamaha/Roland): hold a DAW note over USB and a pedalled
   chord on the keyboard, pull the DIN cable: the keyboard's notes go out within ~0.35 s, the DAW note stays lit.
   A keyboard that doesn't send sensing: notes never clear by themselves.
+- [ ] Row 3: Factory reset from the page right after turning a MIDI-Learn knob: after the restart every setting
+  is default (hotspot `NoteFlare-XXXX`, no PIN). Optional: write `mode` = 9 into NVS with a scratch sketch,
+  flash v1.7: the base starts in Glasses mode and `status` shows `"bad_settings":"mode"`.
