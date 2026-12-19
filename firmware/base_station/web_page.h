@@ -352,6 +352,7 @@ if(down||lost||!cfg){down=0;lost=0;load().catch(()=>{})}
 const net={online:'Wi-Fi <b>'+esc(st.ssid)+'</b>',connecting:'joining <b>'+esc(st.ssid)+'</b>...',hotspot:'hotspot <b>'+esc(st.hotspot)+'</b>',radio:'Wi-Fi off'}[st.net];
 c.push('<span class=chip>Sending to <b>'+MODES[st.mode]+'</b></span>');
 if(st.blackout)c.push('<span class="chip warn"><b>BLACKOUT on</b></span>');
+if(st.foreign_base)c.push('<span class="chip warn">Another NoteFlare base is on this channel: both drive the same glasses</span>');
 c.push(glasses());
 if(st.mode)c.push(st.wled_ip?(st.wled_down?'<span class="chip warn">Strip: WLED not answering</span>':'<span class="chip ok">Strip <b>'+(st.streaming?'live':'ready')+'</b></span>'):'<span class="chip warn">Strip: WLED '+(cfg&&cfg.wled_host?'not found':'not set')+'</span>');
 c.push('<span class=chip>'+net+'</span>');
