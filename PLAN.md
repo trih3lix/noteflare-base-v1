@@ -22,7 +22,7 @@ checks collect in "Bench checklist" below for the end.
 | 3 | #4, #5 | `settingsFrozen`; range-check loaded settings (`src/settings_rules.*`, tests) | done |
 | 4 | #8, #10 | Read once / `portMUX` around drum ring / `beatStrong` before `beatSeq`; Both mode 40 fps for every frame | done |
 | 5 | #1, #2 | Always the hidden one-time update network; offer built locally, published under a lock | done |
-| 6 | #3 | `radioPause()` around scans and AP switches; radio health in `src/radio_health.h` with tests | todo |
+| 6 | #3 | `radioPause()` around scans and AP switches; radio health in `src/radio_health.h` with tests | done |
 | 7 | #9 | Send scheduler in `src/radio_sched.*` (7 ms gap, +4/+12 repeats, skip stale repeats) with tests | todo |
 | 8 | #11 | `X-NoteFlare` header on POSTs + Host check (`src/web_rules.*`, tests); page + `ota_push.ps1` | todo |
 | 9 | #13 | Rate gate for discover / WLED lookup, PIN when set | todo |
@@ -51,3 +51,6 @@ Filled in as rows land: what to check on a real base, and what each row could no
   From the setup hotspot (Glasses mode, `ap_pass` set to 20 characters): the page warns, the phone drops off,
   a pair updates within the 5 minutes, then `NoteFlare-XXXX` comes back with the same password and the phone
   rejoins. Glasses keep showing notes during both (ESP-NOW over the swapped network).
+- [ ] Row 6: Glasses mode, glasses lit: press Scan on the page 5 times in a row, offer and stop a glasses update,
+  and (Both mode) pull the router: `status` → `diag` shows no new `stall_restarts`/`reinits`. Then a real stall
+  (if one shows up in a Both-mode soak) still restarts the base after ~3 s.

@@ -228,6 +228,7 @@ void stopOffer() {
   portEXIT_CRITICAL(&offerLock);
   offerUntil = 0;
   offerSwapAt = 0;
+  if (offerSwapped || offerAp) radioPause(15000);   // the network change is not a dead radio
   if (offerSwapped) {   // give the phones their setup hotspot back
     offerSwapped = false;
     WiFi.softAP(apName.c_str(), cfg.apPass.c_str(), HOTSPOT_CHANNEL);
@@ -256,6 +257,7 @@ void startOffer() {
     if (!offerSwapAt) offerSwapAt = 1;
   } else {
     // a hidden network next to the home Wi-Fi, just for this
+    radioPause(15000);
     WiFi.mode(WIFI_AP_STA);
     WiFi.softAP(o.ssid, o.pass, ch, 1 /* hidden */, 8);
     WiFi.setSleep(false);
@@ -292,6 +294,7 @@ void otaLoop(uint32_t now) {
     portENTER_CRITICAL(&offerLock);
     o = offer;
     portEXIT_CRITICAL(&offerLock);
+    radioPause(15000);
     WiFi.softAP(o.ssid, o.pass, HOTSPOT_CHANNEL, 1 /* hidden */, 8);
     offerSwapped = true;
     portENTER_CRITICAL(&offerLock);

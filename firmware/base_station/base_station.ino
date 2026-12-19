@@ -52,7 +52,8 @@
 #include <esp_wifi.h>
 #include <esp_now.h>
 #include "src/midi_parser.h"
-#include "src/frame_pacer.h"   // plain C++ logic, tested on the PC (tests/, tools/build.ps1)
+#include "src/frame_pacer.h"
+#include "src/radio_health.h"   // plain C++ logic, tested on the PC (tests/, tools/build.ps1)
 
 #define FW_VERSION "1.6"            // NoteFlare v1.6 (shown on the settings page and by "status")
 
@@ -130,13 +131,16 @@ volatile int      radioLastErr = 0;
 volatile uint32_t ddpFails = 0;
 // Radio watchdog: in Both / Glasses mode the Wi-Fi driver can stop underneath us under heavy load
 // (ESP-NOW then fails with ESP_ERR_ESPNOW_NOT_INIT and the web page is gone too). Restart the base
-// after RADIO_STALL_MS of failed sends; the count survives the restart (shown in "status").
-const uint32_t RADIO_STALL_MS = 3000;
+// after 3 s of failed sends (src/radio_health.h; planned pauses left out); the count survives the restart (shown in "status").
 RTC_NOINIT_ATTR uint32_t stallMagic, stallRestarts, stallLastErr;
 // The last stall, kept across the restart for "status": uptime (s), last Wi-Fi event, and what the
 // driver said when asked for its mode / AP info at that moment (0 = fine, else an esp_err_t)
 RTC_NOINIT_ATTR uint32_t stallAtS, stallWifiEv, stallModeErr, stallApErr, stallReinits, stallReinitOk;
-volatile bool radioReinitTried = false;
+nf::RadioHealth radioHealth;              // radio task only (src/radio_health.h)
+volatile bool radioStalled = false;       // the radio task's verdict, for radioWatchdog() in loop()
+// Planned radio pause (Wi-Fi scan, update network up/down): failed sends until then don't count
+volatile uint32_t radioPauseUntil = 0;
+void radioPause(uint32_t ms) { radioPauseUntil = nf::pauseUntil(millis(), ms); }
 volatile int      wifiLastEvent = -1;
 volatile uint32_t wifiLastEventAt = 0, wifiStops = 0, wifiDisconnects = 0;
 uint32_t statusOffAt = 0;
@@ -206,13 +210,15 @@ void buildFrame() {
 void sendFrame() {
   radioSentAt = micros();
   esp_err_t e = esp_now_send(BROADCAST, (const uint8_t *)&frame, sizeof frame);
-  if (e == ESP_OK) { radioFrames++; radioFailSince = 0; return; }
-  radioFails++;
-  if (radioLastErr != e || !radioFailSince) {
+  uint32_t now = millis();
+  radioHealth.sent(e == ESP_OK, now, nf::pausedAt(radioPauseUntil, now));
+  radioFailSince = radioHealth.failing() ? radioHealth.failSince() | 1 : 0;
+  if (e == ESP_OK) { radioFrames = radioFrames + 1; return; }
+  radioFails = radioFails + 1;
+  if (radioLastErr != e || radioHealth.takeNewRun()) {
     radioLastErr = e;
-    if (LogSerial) LogSerial.printf("[diag] esp_now_send failed: %d (0x%x) at %lu ms\n", e, e, (unsigned long)millis());
+    if (LogSerial) LogSerial.printf("[diag] esp_now_send failed: %d (0x%x) at %lu ms\n", e, e, (unsigned long)now);
   }
-  if (!radioFailSince) radioFailSince = millis() | 1;
 }
 
 void radioTask(void *) {
@@ -247,10 +253,8 @@ void radioTask(void *) {
       }
     }
     // Sends failing for 1.5 s: try bringing ESP-NOW back up once before the watchdog restarts the base
-    uint32_t fs = radioFailSince;
-    if (fs && !radioReinitTried && now - fs > 1500) {
-      radioReinitTried = true;
-      stallReinits++;
+    if (radioHealth.wantReinit(now)) {
+      stallReinits = stallReinits + 1;
       wifi_mode_t m;
       esp_err_t me = esp_wifi_get_mode(&m);
       esp_now_deinit();
@@ -262,11 +266,11 @@ void radioTask(void *) {
       }
       if (LogSerial) LogSerial.printf("[diag] ESP-NOW re-init: mode err %d, init %d\n", me, ie);
     }
-    if (!fs && radioReinitTried) {   // it came back
-      radioReinitTried = false;
-      stallReinitOk++;
+    if (radioHealth.takeRecovered()) {   // it came back
+      stallReinitOk = stallReinitOk + 1;
       if (LogSerial) LogSerial.println("[diag] ESP-NOW back after re-init");
     }
+    radioStalled = radioHealth.stalled(now);
     radioTaskTick = now;
     vTaskDelay(1);   // 1 ms
   }
@@ -842,8 +846,8 @@ void setup() {
 }
 
 void radioWatchdog(uint32_t now) {
+  if (!radioStalled) return;   // decided by the radio task (src/radio_health.h), pauses already left out
   uint32_t since = radioFailSince;
-  if (!since || now - since < RADIO_STALL_MS) return;
   if (LogSerial) LogSerial.printf("[diag] radio stalled %lu ms (err %d, last Wi-Fi event %d at %lu ms): restarting\n",
                                   (unsigned long)(now - since), radioLastErr, wifiLastEvent, (unsigned long)wifiLastEventAt);
   stallRestarts++;
