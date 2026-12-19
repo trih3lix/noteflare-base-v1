@@ -66,12 +66,19 @@ struct GlassesSeen {
   int8_t   rssi;           // how strongly the base hears these glasses
   uint32_t at;             // millis() of the last report, 0 = slot free
 };
-const int MAX_GLASSES = 32;   // a class set; more than this and the longest-silent pair is replaced
+const int MAX_GLASSES = 64;   // two class sets; more than this and the longest-silent pair is replaced
 const uint32_t GLASSES_GONE_MS = 20000;   // about 3 missed reports (every 5-6 s)
 GlassesSeen glassesSeen[MAX_GLASSES];
 portMUX_TYPE glassesLock = portMUX_INITIALIZER_UNLOCKED;
 
+bool foreignBaseRecent(uint32_t now) { uint32_t t = foreignBaseAt; return t && now - t < 5000; }
+
 void onRadioReceive(const esp_now_recv_info_t *info, const uint8_t *data, int len) {
+  if (info && len > 0 && nf::isBaseFrame(data, len, GROUP)) {   // another base: we never hear our own frames
+    memcpy(foreignBaseMac, info->src_addr, 6);
+    foreignBaseAt = millis() | 1;
+    return;
+  }
   if ((len != sizeof(GlassesStatus) && len != GLASSES_STATUS_V1 && len != GLASSES_STATUS_V2 &&
        len != GLASSES_STATUS_V3) || !info) return;
   GlassesStatus st = {};
@@ -276,6 +283,16 @@ String statusJson() {
   s += ",\"bright_now\":" + String(brightnessOverride >= 0 ? brightnessOverride : cfg.brightness);
   s += ",\"glasses\":" + glassesJson();
   s += ",\"radio_us\":" + String(radioAirUs) + ",\"radio_frames\":" + String(radioFrames);
+  s += ",\"latency_us\":{\"last\":" + String(latency.lastUs) + ",\"avg\":" + String(latency.avgUs) +
+       ",\"max\":" + String(latency.maxUs) + "}";
+  bool foreign = foreignBaseRecent(millis());
+  s += ",\"foreign_base\":" + String(foreign ? "true" : "false");
+  if (foreign) {
+    char m[18];
+    snprintf(m, sizeof m, "%02X:%02X:%02X:%02X:%02X:%02X", foreignBaseMac[0], foreignBaseMac[1], foreignBaseMac[2],
+             foreignBaseMac[3], foreignBaseMac[4], foreignBaseMac[5]);
+    s += ",\"foreign_mac\":\"" + String(m) + "\"";
+  }
   s += ",\"diag\":{\"fails\":" + String(radioFails) + ",\"err\":" + String(radioLastErr) + ",\"cbs\":" + String(radioCbs) +
        ",\"task_ms_ago\":" + String(millis() - radioTaskTick) + ",\"ddp_fails\":" + String(ddpFails) +
        ",\"wifi\":" + String((int)WiFi.status()) + ",\"heap\":" + String(ESP.getFreeHeap()) +

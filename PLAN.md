@@ -27,7 +27,7 @@ checks collect in "Bench checklist" below for the end.
 | 8 | #11 | `X-NoteFlare` header on POSTs + Host check (`src/web_rules.*`, tests); page + `ota_push.ps1` | done |
 | 9 | #13 | Rate gate for discover / WLED lookup, PIN when set | done |
 | 10 | #12 | PIN 4-8 digits, constant-time compare, per-client throttle, first PIN from hotspot only, OTA needs a PIN; page + `ota_push.ps1` + guide note | done |
-| 11 | #14 (rest) | `latency_us`, `foreign_base`, wearables 32 -> 64 | todo |
+| 11 | #14 (rest) | `latency_us`, `foreign_base`, wearables 32 -> 64 | done |
 | 12 | #16 | Presets: 8 slots + default, page, serial, PC 9-16 on the control channel | todo |
 | 13 | #15 | Flash limiter: design note first (`docs/flash_limiter.md`), then glasses-frame limiter + tests | todo |
 | 14 | #15 | Strip limiter (`strip_limit`), gentle mode, page | todo |
@@ -68,3 +68,6 @@ Filled in as rows land: what to check on a real base, and what each row could no
   phone on the hotspot → saved; `set pin 1234` on serial → saved; `set pin 12` → refused. Six wrong PINs from
   one phone → "try again in 30 s", a second phone still unlocks. Base and glasses uploads: refused without a
   PIN, work with it (page and `ota_push.ps1 -Pin`). A 1-3 digit PIN from v1.6 still unlocks.
+- [ ] Row 11: play for a minute: `status` → `latency_us` avg in the low milliseconds, max under ~15 ms. Power a
+  second base (or a v2) on the same channel: within 5 s `foreign_base` is true, the page shows the warning chip and
+  the status LED does a yellow triple blink every 4 s; it clears ~5 s after the other base goes off.

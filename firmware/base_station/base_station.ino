@@ -55,6 +55,7 @@
 #include "src/frame_pacer.h"
 #include "src/radio_health.h"
 #include "src/radio_sched.h"
+#include "src/diag.h"
 
 #define FW_VERSION "1.6"            // NoteFlare v1.6 (shown on the settings page and by "status")
 
@@ -124,6 +125,12 @@ volatile uint32_t radioFrames = 0;
 volatile uint32_t radioFails = 0, radioCbs = 0, radioTaskTick = 0, radioFailSince = 0;
 volatile int      radioLastErr = 0;
 volatile uint32_t ddpFails = 0;
+// MIDI in -> the first glasses frame that carries it (set by the note code, measured by the radio task)
+volatile uint32_t latencyFrom = 0;   // micros() of the oldest note change not yet sent; 0 = none
+nf::LatencyStats latency;            // written by the radio task, read for "status"
+// Another NoteFlare base heard on our channel (its glasses frames): both would drive the same glasses
+volatile uint32_t foreignBaseAt = 0;
+uint8_t foreignBaseMac[6];
 // Radio watchdog: in Both / Glasses mode the Wi-Fi driver can stop underneath us under heavy load
 // (ESP-NOW then fails with ESP_ERR_ESPNOW_NOT_INIT and the web page is gone too). Restart the base
 // after 3 s of failed sends (src/radio_health.h; planned pauses left out); the count survives the restart (shown in "status").
@@ -208,7 +215,12 @@ void sendFrame() {
   uint32_t now = millis();
   radioHealth.sent(e == ESP_OK, now, nf::pausedAt(radioPauseUntil, now));
   radioFailSince = radioHealth.failing() ? radioHealth.failSince() | 1 : 0;
-  if (e == ESP_OK) { radioFrames = radioFrames + 1; return; }
+  if (e == ESP_OK) {
+    radioFrames = radioFrames + 1;
+    uint32_t t0 = latencyFrom;
+    if (t0) { latencyFrom = 0; latency.add(micros() - t0); }
+    return;
+  }
   radioFails = radioFails + 1;
   if (radioLastErr != e || radioHealth.takeNewRun()) {
     radioLastErr = e;
@@ -320,6 +332,7 @@ uint8_t  noteVelocity[128];
 void updateNote(uint8_t note) {
   uint8_t vel = (heldMask[note] | susMask[note] | sostenutoMask[note]) ? noteVelocity[note] : 0;
   if (state.velocity[note] != vel) {
+    if (!latencyFrom) latencyFrom = micros() | 1;
     state.velocity[note] = vel;
     changed = true;
     ledsDirty = true;
@@ -726,6 +739,7 @@ void buttonTick(uint32_t now) {
 //   2 white blinks          settings just saved
 //   dim cyan, steady        joining the home Wi-Fi
 //   red double blink /4 s   a pair of glasses reports a low battery
+//   yellow triple blink /4 s  another NoteFlare base is sending to glasses on this channel
 //   orange double blink /5 s  WLED address set but the strip isn't answering
 //   cyan blink /3 s         setup hotspot on
 //   white tick per beat     MIDI clock running (brighter on the 1)
@@ -761,6 +775,8 @@ void statusTick(uint32_t now) {
     setStatus(0, 8, 8);
   } else if (glassesOn() && glassesCount(true) && blinks(4000, 2)) {
     setStatus(70, 0, 0);
+  } else if (foreignBaseRecent(now) && blinks(4000, 3)) {
+    setStatus(60, 45, 0);
   } else if (wledOn() && cfg.wledHost.length() && (wledIp == IPAddress((uint32_t)0) || wledDown) && networkUp() && blinks(5000, 2)) {
     setStatus(70, 25, 0);
   } else if (netState == NET_HOTSPOT && now % 3000 < 60) {
