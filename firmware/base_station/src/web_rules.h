@@ -13,4 +13,20 @@ namespace nf {
 // a rebinding attack). allowed: the base's own names and addresses.
 bool hostAllowed(const char *host, const char *const *allowed, int allowedCount);
 
+// At most one call per interval (e.g. a lookup that blocks the base for a second). millis() wrap-safe.
+class RateGate {
+ public:
+  explicit RateGate(uint32_t intervalMs) : interval_(intervalMs) {}
+  bool take(uint32_t now) {               // true = allowed now (and the interval starts again)
+    if (used_ && now - last_ < interval_) return false;
+    used_ = true;
+    last_ = now;
+    return true;
+  }
+  uint32_t waitMs(uint32_t now) const { return used_ && now - last_ < interval_ ? interval_ - (now - last_) : 0; }
+ private:
+  uint32_t interval_, last_ = 0;
+  bool used_ = false;
+};
+
 }  // namespace nf

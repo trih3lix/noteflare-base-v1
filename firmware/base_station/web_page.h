@@ -289,11 +289,11 @@ b.textContent=l.length?'Scan again':'Nothing found, scan again'}catch(e){b.textC
 function use(start,count,label){$('#out').innerHTML='';save({led_start:start,led_count:Math.min(count,1200)});
 if(count>1200)toast(label+' has '+count+' LEDs; the base drives the first 1200',5000)}
 function choice(t,f){const b=document.createElement('button');b.textContent=t;b.onclick=f;$('#out').append(b)}
-$('#find').onclick=async()=>{$('#out').textContent='Searching...';try{const l=await api('/api/discover');$('#out').innerHTML='';
+$('#find').onclick=async()=>{$('#out').textContent='Searching...';try{const l=await api('/api/discover',{});if(l.error){$('#out').textContent=l.error;return}$('#out').innerHTML='';
 if(!l.length)$('#out').textContent='No WLED found. Type its IP address instead: in the WLED app it is under the device name (looks like 192.168.1.50).';
 l.forEach(w=>choice(w.name+'   '+w.ip,()=>{$('#out').innerHTML='';save({wled_host:w.ip})}))}catch(e){$('#out').textContent="Search failed: couldn't reach the base"}};
 $('#segs').onclick=async()=>{$('#out').textContent='Asking WLED...';try{
-const j=await api('/api/wled?q=si&host='+encodeURIComponent($('#wled_host').value));
+const j=await api('/api/wled',{q:'si',host:$('#wled_host').value});
 if(j.error){$('#out').textContent=j.error;return}$('#out').innerHTML='';
 const total=j.info.leds.count,mx=j.info.leds.matrix;
 if(mx&&mx.w>1&&mx.h>1)choice('Matrix panel: '+j.info.name+', '+mx.w+' × '+mx.h,()=>{$('#out').innerHTML='';save({led_start:0,led_count:Math.min(mx.w*mx.h,1200),matrix_w:mx.w,matrix_wiring:0})});

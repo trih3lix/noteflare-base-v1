@@ -307,8 +307,19 @@ void handleConfigPost() {
   sendJson("{\"errors\":" + errors + ",\"restart\":" + (restart ? "true" : "false") + "}");
 }
 
+// The two lookups below stop the base for up to ~3 s (no notes, no strip): PIN when one is set, and each
+// at most once per 10 s, so nobody on the network can keep the base frozen.
+nf::RateGate wledGate(10000), discoverGate(10000);
+bool rateOk(nf::RateGate &g) {
+  uint32_t now = millis();
+  if (g.take(now)) return true;
+  String why = "Busy: try again in " + String((g.waitMs(now) + 999) / 1000) + " s";
+  return refuse(why.c_str());
+}
+
 // Fetches /json/si (segments + LED count) from the WLED for the "Load segments" button
 void handleWledProxy() {
+  if (!pinOk() || !rateOk(wledGate)) return;
   String host = web.hasArg("host") && web.arg("host").length() ? web.arg("host") : cfg.wledHost;
   String q = web.arg("q");
   if (q != "si" && q != "info" && q != "state") return sendJson("{\"error\":\"bad query\"}", 400);
@@ -330,6 +341,7 @@ void handleWledProxy() {
 }
 
 void handleDiscover() {
+  if (!pinOk() || !rateOk(discoverGate)) return;
   // The core's queryService() always waits 3 s; 1.2 s finds a WLED on a home network and
   // keeps the pause short (the glasses only notice after 1 s, and recover by themselves)
   String s = "[";
@@ -389,8 +401,8 @@ void setupWeb() {
   onApiGet("/api/config", [] { sendJson(settingsJson()); });
   web.on("/api/config", HTTP_POST, handleConfigPost);
   onApiGet("/api/status", [] { sendJson(statusJson()); });
-  onApiGet("/api/wled", handleWledProxy);
-  onApiGet("/api/discover", handleDiscover);
+  web.on("/api/wled", HTTP_POST, handleWledProxy);       // POST: they need the PIN and the X-NoteFlare header
+  web.on("/api/discover", HTTP_POST, handleDiscover);
   onApiGet("/api/scan", handleScan);
   // Live preview: the current frame as hex RGB, in strip order. Keeps the renderer running
   // for 2 s after each request, even in Glasses mode.
