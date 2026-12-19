@@ -12,26 +12,23 @@
 //             join, download /fw/glasses.bin, check the MD5, install, restart, and report the
 //             first bytes of the MD5 in their status so the page can tick them off.
 //          The offer ends after OFFER_MS, or when the page stops it.
+//          On the setup hotspot the base can't run a second network, so for the offer it swaps the hotspot
+//          for the hidden update network (phones drop off) for OFFER_HOTSPOT_MS, then brings the hotspot back.
+//          The hotspot password itself never goes out over ESP-NOW.
 #pragma once
 #include <Update.h>
 #include <MD5Builder.h>
 #include <esp_ota_ops.h>
 #include <esp_partition.h>
+#include "src/ota_offer.h"
 
 const uint32_t OFFER_MS      = 20UL * 60 * 1000;   // how long the glasses update stays open (~25 s per pair, one at a time)
+const uint32_t OFFER_HOTSPOT_MS = 5UL * 60 * 1000;  // the same, from the setup hotspot (phones are off it meanwhile)
+const uint32_t OFFER_SWAP_DELAY_MS = 600;          // hotspot: answer the page first, then swap the network
 const uint16_t CHIP_ID_S3    = 9;                  // esp_image_header_t.chip_id
 const uint16_t CHIP_ID_C3    = 5;
 
-struct __attribute__((packed)) OtaOffer {
-  char     magic[3];   // "PNU"
-  uint8_t  version;    // 1
-  uint8_t  group;
-  char     ssid[24];
-  char     pass[16];
-  uint8_t  md5[16];
-  uint32_t size;
-  uint8_t  channel;    // the base's Wi-Fi channel
-};
+using nf::OtaOffer;   // src/ota_offer.h
 
 // The stored glasses image (in the base's spare app slot) and the current offer
 struct {
@@ -42,7 +39,13 @@ struct {
 } glassesImg;
 uint32_t offerUntil = 0;        // millis(); 0 = not offering
 bool     offerAp = false;       // we opened the AP for the offer (and close it after)
+bool     offerSwapped = false;  // the setup hotspot was replaced by the update network (brought back after)
+uint32_t offerSwapAt = 0;       // hotspot: when to swap (millis(); 0 = no swap waiting)
+// The offer the radio task broadcasts (other core): built whole in startOffer(), then published under offerLock
 OtaOffer offer;
+bool     offerLive = false;
+portMUX_TYPE offerLock = portMUX_INITIALIZER_UNLOCKED;
+void stopOffer();
 Preferences otaPrefs;
 String   otaError;              // last upload problem, for the page
 uint32_t otaReceived = 0;       // bytes of the upload in progress
@@ -100,7 +103,7 @@ void handleBaseUpload() {
     otaError = "";
     otaReceived = 0;
     if (cfg.pin.length() && web.arg("pin") != cfg.pin) { otaError = "locked"; return; }
-    offerUntil = 0;                // the spare slot is about to be overwritten
+    stopOffer();                   // the spare slot is about to be overwritten
     forgetGlassesImg();
     if (!Update.begin(UPDATE_SIZE_UNKNOWN, U_FLASH)) otaError = "Couldn't start the update: " + String(Update.errorString());
   } else if (up.status == UPLOAD_FILE_WRITE && !otaError.length()) {
@@ -157,7 +160,7 @@ void handleGlassesUpload() {
     otaReceived = 0;
     if (cfg.pin.length() && web.arg("pin") != cfg.pin) { otaError = "locked"; return; }
     if (!p) { otaError = "This base has no spare firmware slot (flash it once over USB with the OTA layout)"; return; }
-    offerUntil = 0;
+    stopOffer();
     forgetGlassesImg();
     uploadMd5.begin();
   } else if (up.status == UPLOAD_FILE_WRITE && !otaError.length()) {
@@ -220,7 +223,16 @@ void handleGlassesBin() {
 // ---- The offer ----
 
 void stopOffer() {
+  portENTER_CRITICAL(&offerLock);
+  offerLive = false;
+  portEXIT_CRITICAL(&offerLock);
   offerUntil = 0;
+  offerSwapAt = 0;
+  if (offerSwapped) {   // give the phones their setup hotspot back
+    offerSwapped = false;
+    WiFi.softAP(apName.c_str(), cfg.apPass.c_str(), HOTSPOT_CHANNEL);
+    if (LogSerial) LogSerial.println("Glasses update closed, setup hotspot back on");
+  }
   if (offerAp) {
     offerAp = false;
     WiFi.softAPdisconnect(true);
@@ -230,46 +242,63 @@ void stopOffer() {
   }
 }
 
+uint32_t offerRandom() { return esp_random(); }
+
 void startOffer() {
-  uint8_t ch = WiFi.channel();
+  stopOffer();   // a running offer is replaced, never edited in place
+  bool hotspot = netState == NET_HOTSPOT;
+  uint8_t ch = hotspot ? HOTSPOT_CHANNEL : WiFi.channel();
   if (!ch) ch = HOTSPOT_CHANNEL;
-  memset(&offer, 0, sizeof offer);
-  memcpy(offer.magic, "PNU", 3);
-  offer.version = 1;
-  offer.group = GROUP;
-  memcpy(offer.md5, glassesImg.md5, 16);
-  offer.size = glassesImg.size;
-  if (netState == NET_HOTSPOT) {
-    // the setup hotspot is already up (maybe with a phone on it): the glasses use it
-    strncpy(offer.ssid, apName.c_str(), sizeof offer.ssid - 1);
-    strncpy(offer.pass, cfg.apPass.c_str(), sizeof offer.pass - 1);
-    ch = HOTSPOT_CHANNEL;
+  OtaOffer o;
+  nf::buildOffer(o, GROUP, apName.c_str(), glassesImg.md5, glassesImg.size, ch, offerRandom);
+  if (hotspot) {
+    offerSwapAt = millis() + OFFER_SWAP_DELAY_MS;   // otaLoop swaps once the page has its answer
+    if (!offerSwapAt) offerSwapAt = 1;
   } else {
-    // a hidden network just for this, with a one-time password
-    snprintf(offer.ssid, sizeof offer.ssid, "%s-up", apName.c_str());
-    static const char A[] = "abcdefghijkmnpqrstuvwxyz23456789";
-    for (int i = 0; i < 12; i++) offer.pass[i] = A[esp_random() % (sizeof A - 1)];
+    // a hidden network next to the home Wi-Fi, just for this
     WiFi.mode(WIFI_AP_STA);
-    WiFi.softAP(offer.ssid, offer.pass, ch, 1 /* hidden */, 8);
+    WiFi.softAP(o.ssid, o.pass, ch, 1 /* hidden */, 8);
     WiFi.setSleep(false);
     esp_wifi_set_ps(WIFI_PS_NONE);
     offerAp = true;
   }
-  offer.channel = ch;
-  offerUntil = millis() + OFFER_MS;
+  portENTER_CRITICAL(&offerLock);
+  offer = o;
+  offerLive = !hotspot;   // hotspot: goes live when the network has been swapped
+  portEXIT_CRITICAL(&offerLock);
+  offerUntil = millis() + (hotspot ? OFFER_HOTSPOT_MS : OFFER_MS);
   if (!offerUntil) offerUntil = 1;
-  if (LogSerial) LogSerial.printf("Offering glasses firmware %s (%u bytes) on %s, channel %u\n", glassesImg.md5Hex, glassesImg.size, offer.ssid, ch);
+  if (LogSerial) LogSerial.printf("Offering glasses firmware %s (%u bytes) on %s, channel %u\n", glassesImg.md5Hex, glassesImg.size, o.ssid, ch);
 }
 
 // Called from the radio task: the offer goes out twice a second while it's open
 void otaRadioTick(uint32_t now) {
   static uint32_t last = 0;
-  if (!offerUntil || now - last < 500) return;
+  if (now - last < 500) return;
+  OtaOffer o;
+  portENTER_CRITICAL(&offerLock);
+  bool live = offerLive;
+  if (live) o = offer;
+  portEXIT_CRITICAL(&offerLock);
+  if (!live) return;
   last = now;
-  esp_now_send(BROADCAST, (const uint8_t *)&offer, sizeof offer);
+  esp_now_send(BROADCAST, (const uint8_t *)&o, sizeof o);
 }
 
 void otaLoop(uint32_t now) {
+  if (offerSwapAt && (int32_t)(now - offerSwapAt) >= 0) {   // hotspot: swap to the hidden update network
+    offerSwapAt = 0;
+    OtaOffer o;
+    portENTER_CRITICAL(&offerLock);
+    o = offer;
+    portEXIT_CRITICAL(&offerLock);
+    WiFi.softAP(o.ssid, o.pass, HOTSPOT_CHANNEL, 1 /* hidden */, 8);
+    offerSwapped = true;
+    portENTER_CRITICAL(&offerLock);
+    offerLive = true;
+    portEXIT_CRITICAL(&offerLock);
+    if (LogSerial) LogSerial.println("Setup hotspot off while the glasses update (back in 5 min)");
+  }
   if (offerUntil && (int32_t)(now - offerUntil) >= 0) stopOffer();
 }
 
