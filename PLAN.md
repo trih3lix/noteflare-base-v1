@@ -26,7 +26,7 @@ checks collect in "Bench checklist" below for the end.
 | 7 | #9 | Send scheduler in `src/radio_sched.*` (7 ms gap, +4/+12 repeats, skip stale repeats) with tests | done |
 | 8 | #11 | `X-NoteFlare` header on POSTs + Host check (`src/web_rules.*`, tests); page + `ota_push.ps1` | done |
 | 9 | #13 | Rate gate for discover / WLED lookup, PIN when set | done |
-| 10 | #12 | PIN 4-8 digits, constant-time compare, per-client throttle, first PIN from hotspot only, OTA needs a PIN; page + `ota_push.ps1` + guide note | todo |
+| 10 | #12 | PIN 4-8 digits, constant-time compare, per-client throttle, first PIN from hotspot only, OTA needs a PIN; page + `ota_push.ps1` + guide note | done |
 | 11 | #14 (rest) | `latency_us`, `foreign_base`, wearables 32 -> 64 | todo |
 | 12 | #16 | Presets: 8 slots + default, page, serial, PC 9-16 on the control channel | todo |
 | 13 | #15 | Flash limiter: design note first (`docs/flash_limiter.md`), then glasses-frame limiter + tests | todo |
@@ -63,3 +63,8 @@ Filled in as rows land: what to check on a real base, and what each row could no
   "Host: evil.example" http://<ip>/api/status` → 400. `ota_push.ps1` still updates.
 - [ ] Row 9: page "Find WLED" and "Load segments" still work; a second press within 10 s says "Busy: try again in N s";
   with a PIN set they ask for it. While playing, pressing them shows at most one ~1-3 s pause per 10 s.
+- [ ] Row 10 (before flashing v1.7, note: **v1.7 refuses Wi-Fi updates until a PIN is set**; flash it over USB
+  or set the PIN first). With no PIN: set one from the home Wi-Fi → refused with the hotspot/USB hint; from a
+  phone on the hotspot → saved; `set pin 1234` on serial → saved; `set pin 12` → refused. Six wrong PINs from
+  one phone → "try again in 30 s", a second phone still unlocks. Base and glasses uploads: refused without a
+  PIN, work with it (page and `ota_push.ps1 -Pin`). A 1-3 digit PIN from v1.6 still unlocks.

@@ -17,6 +17,7 @@
 #include <esp_mac.h>
 #include "web_page.h"
 #include "src/web_rules.h"
+#include "src/pin_rules.h"
 
 void startDemo();           // base_station.ino
 String otaJson();           // ota.h
@@ -205,12 +206,43 @@ bool refuse(const char *why) {
 }
 bool postOk() { const char *p = requestProblem(); return p ? refuse(p) : true; }
 
-// With a PIN set, every change needs it (sent by the page as the "pin" field)
+// ---- Settings PIN (src/pin_rules.*) ----
+// The page and tools/ota_push.ps1 send it in the X-NoteFlare-Pin header; a "pin" field still works.
+nf::PinThrottle pinThrottle;
+String requestPin() {
+  String h = web.header("X-NoteFlare-Pin");
+  return h.length() ? h : web.arg("pin");
+}
+uint32_t clientIp() { return (uint32_t)web.client().remoteIP(); }
+bool viaHotspot() { return web.client().localIP() == WiFi.softAPIP(); }   // a phone on the base's own hotspot
+
+enum PinCheck : uint8_t { PIN_OK, PIN_WRONG, PIN_WAIT };
+PinCheck checkPin(String &why) {
+  if (!cfg.pin.length()) return PIN_OK;
+  uint32_t now = millis(), ip = clientIp();
+  if (uint32_t w = pinThrottle.retryMs(ip, now)) {
+    why = "Too many wrong PINs: try again in " + String((w + 999) / 1000) + " s";
+    return PIN_WAIT;
+  }
+  String given = requestPin();
+  if (nf::pinMatches(given.c_str(), given.length(), cfg.pin.c_str(), cfg.pin.length())) {
+    pinThrottle.succeeded(ip, now);
+    return PIN_OK;
+  }
+  if (given.length()) pinThrottle.failed(ip, now);   // no PIN at all is not a guess
+  return PIN_WRONG;
+}
+void sendLocked() { sendJson("{\"errors\":[\"Wrong or missing PIN\"],\"locked\":true}", 403); }
+
+// With a PIN set, every change needs it
 bool pinOk() {
   if (!postOk()) return false;
-  if (!cfg.pin.length() || web.arg("pin") == cfg.pin) return true;
-  sendJson("{\"errors\":[\"Wrong or missing PIN\"],\"locked\":true}", 403);
-  return false;
+  String why;
+  switch (checkPin(why)) {
+    case PIN_OK:    return true;
+    case PIN_WAIT:  return refuse(why.c_str());
+    default:        sendLocked(); return false;
+  }
 }
 
 String statusJson() {
@@ -296,7 +328,13 @@ void handleConfigPost() {
     keys[i] = web.argName(i);
     values[i] = web.arg(i);
     if (keys[i] == "pin") keys[i] = "";   // the PIN that unlocked this request, not a new one
-    if (keys[i] == "new_pin") keys[i] = "pin";
+    if (keys[i] == "new_pin") {
+      keys[i] = "pin";
+      // The FIRST PIN only from a phone on the base's own hotspot (or USB serial): otherwise anyone on the
+      // home Wi-Fi could set one before the owner does and lock them out.
+      if (!cfg.pin.length() && values[i].length() && !viaHotspot())
+        return (void)refuse("Set the first PIN from a phone on the base's hotspot (hold BOOT 3 s), or over USB: set pin 1234");
+    }
   }
   bool restart;
   String errors = applySettings(keys.data(), values.data(), n, restart);
@@ -395,8 +433,8 @@ void onApiGet(const char *uri, std::function<void()> handler) {
 }
 
 void setupWeb() {
-  static const char *HEADERS[] = {"X-NoteFlare"};
-  web.collectHeaders(HEADERS, 1);
+  static const char *HEADERS[] = {"X-NoteFlare", "X-NoteFlare-Pin"};
+  web.collectHeaders(HEADERS, 2);
   web.on("/", HTTP_GET, [] { web.send_P(200, "text/html", WEB_PAGE); });
   onApiGet("/api/config", [] { sendJson(settingsJson()); });
   web.on("/api/config", HTTP_POST, handleConfigPost);

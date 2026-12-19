@@ -3,7 +3,7 @@
 #
 #   .\tools\ota_push.ps1                          build and update the base at noteflare.local
 #   -Address 192.168.1.40                         if noteflare.local doesn't resolve
-#   -Pin 1234                                     if the settings page has a PIN
+#   -Pin 1234                                     the settings PIN (v1.7: updates need one; set it on the page first)
 #   -NoBuild                                      send what's already in the build folder
 #   -Cli C:\path\to\arduino-cli.exe               if arduino-cli isn't on PATH or in the Arduino IDE
 param([string]$Address = "noteflare.local", [string]$Pin = "", [switch]$NoBuild, [string]$Cli = "")
@@ -16,14 +16,14 @@ if (-not $Cli) {
 $sketch = Join-Path (Split-Path $PSScriptRoot) "firmware\base_station"
 $fqbn   = "esp32:esp32:esp32s3:USBMode=default,CDCOnBoot=default,UploadMode=cdc,FlashSize=4M,PSRAM=disabled,PartitionScheme=min_spiffs"
 $out    = Join-Path $env:TEMP "noteflare-base-build"
-$q      = if ($Pin) { "?pin=$Pin" } else { "" }
 
 if (-not $NoBuild) {
   Write-Host "Building..."
   & $Cli compile --fqbn $fqbn --build-path $out $sketch | Select-String "error|Sketch uses"
   if ($LASTEXITCODE) { throw "Build failed" }
 }
-$r = curl.exe -s -S --max-time 120 -H "X-NoteFlare: 1" -F "file=@$out/base_station.ino.bin" "http://$Address/api/ota/base$q"
+$pinHeader = if ($Pin) { @("-H", "X-NoteFlare-Pin: $Pin") } else { @() }
+$r = curl.exe -s -S --max-time 120 -H "X-NoteFlare: 1" @pinHeader -F "file=@$out/base_station.ino.bin" "http://$Address/api/ota/base"
 Write-Host $r
 if ($r -match '"error":"[^"]' -or $r -match '"locked":true' -or -not $r) { throw "Rejected: $r" }
 Write-Host "Base updating; waiting for it to come back..."

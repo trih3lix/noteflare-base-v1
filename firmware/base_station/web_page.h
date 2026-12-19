@@ -189,7 +189,7 @@ progress{width:100%;height:14px}h3{font-size:16px;margin:14px 0 4px}
 </details></section>
 
 <section><details><summary><h2>Security and system</h2></summary>
-<label><span>Settings PIN<span class=sub>4 to 8 digits; needed to change anything. Without one, anyone on the network can.</span></span><input id=new_pin type=password inputmode=numeric autocomplete=new-password placeholder="unchanged"></label>
+<label><span>Settings PIN<span class=sub>4 to 8 digits; needed to change anything and to update firmware. Set the first one from a phone on the base's hotspot (or over USB).</span></span><input id=new_pin type=password inputmode=numeric autocomplete=new-password placeholder="unchanged"></label>
 <div class=row><button id=savepin>Save PIN</button><button id=clearpin>Remove PIN</button></div>
 <label><span>Status light on the base</span><select id=status_led class=live><option value=0>Everything</option><option value=1>Note flashes only</option><option value=2>Off</option></select></label>
 <ul class=hint><li>Green / blue flash: note from 5-pin MIDI / USB</li><li>Magenta tick every 3 s: glasses connected (one tick per pair)</li><li>Red double blink: glasses battery low</li><li>White tick: MIDI clock beat</li><li>Dim orange: sending to WLED; orange double blink: WLED not answering</li><li>Cyan: joining Wi-Fi (steady) or hotspot on (blinking)</li><li>Yellow fast blink: waiting for Learn</li><li>Red breathing: Blackout</li><li>Rainbow: demo</li><li>Two white blinks: settings saved</li><li>Solid red: radio failed</li></ul>
@@ -212,7 +212,7 @@ function toast(t,ms,k){const e=$('#toast');e.textContent=t;e.className='show'+(k
 function labelOf(k){if(LBL[k])return LBL[k];const e=document.getElementById(k),l=e&&e.closest('label');return l?l.querySelector('span').firstChild.textContent.trim():k}
 const nice=s=>s.replace(/^(\w+):/,(m,k)=>labelOf(k)+':');
 async function api(u,d){const o={signal:AbortSignal.timeout?AbortSignal.timeout(5000):undefined};
-if(d){if(pin)d.pin=pin;o.method='POST';o.body=new URLSearchParams(d);o.headers={'X-NoteFlare':'1'}}
+if(d){o.method='POST';o.body=new URLSearchParams(d);o.headers={'X-NoteFlare':'1'};if(pin)o.headers['X-NoteFlare-Pin']=pin}
 const r=await fetch(u,o);if(r.status==403){pin='';try{sessionStorage.removeItem('pin')}catch(e){}showLock(1);toast('Not saved: settings are locked. Type the PIN at the top of the page.',6000,'bad');throw new Error('locked')}
 if(!r.ok&&r.status!=400)throw new Error('http');return r.json()}
 const fail=e=>{if(e.message!='locked')toast("Couldn't reach the base, so that didn't happen. Check this device is on the base's Wi-Fi.",6000,'bad')};
@@ -337,7 +337,7 @@ x.onload=()=>{pr.hidden=true;let r={};try{r=JSON.parse(x.responseText)}catch(e){
 if(x.status==403){showLock(1);toast('Settings are locked. Type the PIN at the top of the page.',6000,'bad');return}
 if(x.status!=200||r.error){toast(r.error||'Upload failed ('+x.status+')',8000,'bad');return}done(r)};
 x.onerror=()=>{pr.hidden=true;fail(new Error('net'))};
-x.open('POST',u+(pin?'?pin='+encodeURIComponent(pin):''));x.setRequestHeader('X-NoteFlare','1');x.send(fd)}
+x.open('POST',u);x.setRequestHeader('X-NoteFlare','1');if(pin)x.setRequestHeader('X-NoteFlare-Pin',pin);x.send(fd)}
 $('#upbase').onclick=e=>arm(e.target,()=>upload('/api/ota/base',$('#fbase').files[0],()=>restarting('Updated. The base restarts into the new firmware; back in about 15 s.')),'Tap again: the base restarts');
 $('#upgl').onclick=()=>upload('/api/ota/glasses',$('#fgl').files[0],r=>{st.ota=r;fwinfo();toast('Glasses firmware loaded'+(r.glasses_fw?' (v'+r.glasses_fw+')':''),3000,'good')});
 $('#offer').onclick=()=>{const on=!(st.ota&&st.ota.offer_s);api('/api/ota/offer',{on:on?1:0}).then(r=>{if(r.error)return toast(r.error,6000,'bad');st.ota=r;fwinfo();toast(!on?'Stopped sending':st.net=='hotspot'?'Sending to glasses for 5 minutes. This phone drops off the hotspot meanwhile: join it again afterwards.':'Sending to glasses for 20 minutes',on&&st.net=='hotspot'?9000:3000,'good')},fail)};
