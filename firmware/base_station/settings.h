@@ -39,6 +39,8 @@ struct Settings {
   uint8_t  bendRange   = 2;              // pitch bend slides keys this many semitones (0 = off)
   bool     pressure    = true;           // aftertouch brightens held keys
   bool     modSparkle  = true;           // mod wheel adds sparkle
+  bool     flashLimit  = true;           // glasses flash limiter (docs/flash_limiter.md): at most 3 view-wide
+                                         // flashes a second, 2 for a red accent
   uint8_t  beatLevel   = 100;            // MIDI clock beat pulse strength (0 = off)
 
   // Network. Glasses-only mode never joins the home Wi-Fi.
@@ -109,6 +111,7 @@ const Field FIELDS[] = {
   {"bend_range", F_U8,    &cfg.bendRange,   0, 24,       0},
   {"pressure",   F_BOOL,  &cfg.pressure,    0, 1,        0},
   {"mod_sparkle",F_BOOL,  &cfg.modSparkle,  0, 1,        0},
+  {"flash_limit",F_BOOL,  &cfg.flashLimit,  0, 1,        0},
   {"beat_level", F_U8,    &cfg.beatLevel,   0, 255,      0},
   {"wifi_ssid",  F_STR,   &cfg.wifiSsid,    0, 32,       RESTART},
   {"wifi_pass",  F_STR,   &cfg.wifiPass,    0, 63,       RESTART | SECRET},

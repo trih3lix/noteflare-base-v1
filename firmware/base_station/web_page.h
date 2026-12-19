@@ -154,6 +154,7 @@ progress{width:100%;height:14px}h3{font-size:16px;margin:14px 0 4px}
 <label><span>Pitch bend slides keys<span class=sub>semitones at full bend, 0 = off</span></span><input id=bend_range type=number min=0 max=24 inputmode=numeric class=live></label>
 <label><span>Aftertouch brightens keys</span><input id=pressure type=checkbox class=live></label>
 <label><span>Mod wheel adds sparkle</span><input id=mod_sparkle type=checkbox class=live></label>
+<label><span>Flash limiter (glasses)<span class=sub>keeps whole-view flashes from drums, the beat and the Flash effect to 3 a second (2 when the accent is red), for wearers with photosensitive epilepsy. Notes are never held back. Leave it on near an audience.</span></span><input id=flash_limit type=checkbox class=live></label>
 <label><span>Beat pulse from MIDI clock</span><span class=range><input id=beat_level type=range min=0 max=255 class=live><output></output></span></label>
 <label><span>Control channel<span class=sub>Program 1-5 picks the effect, CC7 sets brightness; its notes are ignored</span></span><select id=ctl_ch class=live></select></label>
 </details></section>
