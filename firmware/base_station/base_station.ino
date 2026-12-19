@@ -156,6 +156,7 @@ USBCDC  LogSerial;                  // USB serial port for the MIDI log, command
 #include "mapping.h"
 #include "net.h"
 #include "ota.h"
+#include "looks.h"
 
 bool glassesOn() { return cfg.mode == MODE_GLASSES || cfg.mode == MODE_BOTH; }
 bool wledOn()    { return cfg.mode == MODE_WLED || cfg.mode == MODE_BOTH; }
@@ -424,6 +425,7 @@ void applyMessage(uint8_t status, uint8_t d1, uint8_t d2, uint8_t src) {
   // Control channel: Program Change 1-5 (sent as 0-4) = effect, CC7 = strip brightness. Nothing else.
   if (cfg.ctlCh && ch + 1 == cfg.ctlCh) {
     if (type == 0xC0 && d1 <= 4) effectOverride = d1;                        // live only, never saved
+    if (type == 0xC0 && nf::lookForProgram(d1)) recallLook(nf::lookForProgram(d1));   // PC 9-16: saved looks 1-8
     if (type == 0xB0 && d1 == 7) brightnessOverride = d2 * 2 + (d2 > 63);    // 0-127 -> 0-255
     return;
   }
@@ -643,6 +645,7 @@ void runCommand(String line) {
                       "  demo              play a 7 s demo (scale, pedal chord, bend, drums)\n"
                       "  frame             draw the LED range as text (. dark, R G B Y C M W colours, lower case = dim)\n"
                       "  midi 90 3C 64     feed raw MIDI bytes (hex) through the DIN input, e.g. note on C4\n"
+                      "  look              list saved looks; look 3 recalls, look 0 = default, look save 3 NAME\n"
                       "  reboot\n"
                       "  factory           forget all settings and restart\n"
                       "e.g.  set wifi_ssid MyHouse   set wifi_pass secret   set mode wled   set wled_host 192.168.1.50");
@@ -686,6 +689,26 @@ void runCommand(String line) {
       count++;
     }
     LogSerial.printf("fed %d bytes\n", count);
+  } else if (cmd == "look" || cmd == "looks") {
+    // look            list    look 3   recall    look 0   default    look save 3 Ballad    look clear 3
+    String sub = rest, arg;
+    int sp2 = rest.indexOf(' ');
+    if (sp2 > 0) { sub = rest.substring(0, sp2); arg = rest.substring(sp2 + 1); arg.trim(); }
+    if (!rest.length()) {
+      for (int i = 1; i <= nf::LOOK_SLOTS; i++) LogSerial.printf("  %d  %s\n", i, lookUsed[i] ? lookNames[i].c_str() : "(empty)");
+    } else if (sub == "save") {
+      int sp3 = arg.indexOf(' ');
+      int slot = (sp3 > 0 ? arg.substring(0, sp3) : arg).toInt();
+      String name = sp3 > 0 ? arg.substring(sp3 + 1) : "Look " + String(slot);
+      LogSerial.println(saveLook(slot, name) ? "Saved" : "Use: look save 1-8 NAME (1-16 characters)");
+    } else if (sub == "clear") {
+      clearLook(arg.toInt());
+      LogSerial.println("Cleared");
+    } else if (isDigit(rest[0])) {
+      LogSerial.println(recallLook(rest.toInt()) ? "Recalled" : "No look in that slot");
+    } else {
+      LogSerial.println("Use: look, look 3, look 0, look save 3 NAME, look clear 3");
+    }
   } else if (cmd == "reboot") {
     ESP.restart();
   } else if (cmd == "factory") {
@@ -809,6 +832,7 @@ void setup() {
   Serial1.begin(31250, SERIAL_8N1, MIDI_RX_PIN, MIDI_TX_PIN);
   pinMode(BUTTON_PIN, INPUT_PULLUP);
 
+  captureDefaultLook();   // before loadSettings(): the built-in look, for "Default look"
   loadSettings();
   parseMap(cfg.midiMap);
   prefs.begin("piano", false);
@@ -838,6 +862,7 @@ void setup() {
   });
   startRadioTask();
   setupOta();
+  setupLooks();
   delay(1000);
   setStatus(0, 0, 0);
 }
