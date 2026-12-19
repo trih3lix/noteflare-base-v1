@@ -7,6 +7,7 @@
 #pragma once
 #include <Preferences.h>
 #include "src/settings_rules.h"
+#include "src/pin_rules.h"
 
 const uint16_t MAX_LEDS = 1200;   // longest WLED range the base will drive (3 DDP packets per frame)
 
@@ -186,9 +187,7 @@ String setField(const Field &f, String v) {
     case F_STR:
       if (v.length() > f.hi) return String(f.key) + ": at most " + f.hi + " characters";
       if (v.length() < f.lo) return String(f.key) + ": at least " + f.lo + " characters";
-      if (f.ptr == &cfg.pin)
-        for (char ch : v)
-          if (!isDigit(ch)) return "PIN: digits only";
+      if (f.ptr == &cfg.pin && !nf::pinFormatOk(v.c_str(), v.length())) return "PIN: 4 to 8 digits (or empty for no PIN)";
       if (f.ptr == &cfg.hostname)
         for (char ch : v)
           if (!isAlphaNumeric(ch) && ch != '-') return "hostname: letters, digits and - only";

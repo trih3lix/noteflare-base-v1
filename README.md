@@ -52,8 +52,13 @@ For the first upload only: hold BOOT, tap RESET, release BOOT, then upload. Afte
 board resets itself for each upload, and [tools/ota_push.ps1](tools/ota_push.ps1) can build
 and send new firmware over Wi-Fi.
 
+Since v1.7, updates over Wi-Fi (base and glasses firmware) need a settings PIN of 4 to 8 digits. Set the
+first one from a phone on the base's setup hotspot (`NoteFlare-XXXX`; hold BOOT 3 s to start it), or over
+USB serial with `set pin 1234`. Then `.\tools\ota_push.ps1 -Pin 1234`.
+
 ## Tools
 
+- `tools/build.ps1`: run the PC-side tests and compile the firmware (flashes nothing)
 - `tools/ota_push.ps1`: build the firmware and update a base over Wi-Fi (Windows PowerShell, arduino-cli)
 - `docs/base_serial_log.ps1`: log the base's USB serial output with timestamps
 - `docs/mock_base_server.py`: a fake base, so you can work on the settings page without hardware

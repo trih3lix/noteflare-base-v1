@@ -95,6 +95,18 @@ String otaJson() {
   return s;
 }
 
+// Firmware uploads (base and glasses): only from the page or ota_push.ps1, and only once a PIN is set.
+// Sets otaError ("locked" = wrong/missing PIN, answered with 403) and returns false when refused.
+bool uploadAllowed() {
+  if (const char *why = requestProblem()) { otaError = why; return false; }
+  if (!cfg.pin.length()) { otaError = "Set a settings PIN first (Security, on this page): firmware uploads need one"; return false; }
+  String why;
+  PinCheck c = checkPin(why);
+  if (c == PIN_WAIT) { otaError = why; return false; }
+  if (c == PIN_WRONG) { otaError = "locked"; return false; }
+  return true;
+}
+
 // ---- Base update ----
 
 void handleBaseUpload() {
@@ -102,8 +114,7 @@ void handleBaseUpload() {
   if (up.status == UPLOAD_FILE_START) {
     otaError = "";
     otaReceived = 0;
-    if (const char *why = requestProblem()) { otaError = why; return; }
-    if (cfg.pin.length() && web.arg("pin") != cfg.pin) { otaError = "locked"; return; }
+    if (!uploadAllowed()) return;
     stopOffer();                   // the spare slot is about to be overwritten
     forgetGlassesImg();
     if (!Update.begin(UPDATE_SIZE_UNKNOWN, U_FLASH)) otaError = "Couldn't start the update: " + String(Update.errorString());
@@ -125,7 +136,7 @@ void handleBaseUpload() {
 }
 
 void handleBaseDone() {
-  if (otaError == "locked") return (void)pinOk();   // sends the 403
+  if (otaError == "locked") return sendLocked();
   if (otaError.length()) return sendJson("{\"error\":\"" + jsonEscape(otaError) + "\"}", 400);
   sendJson("{\"ok\":true,\"restart\":true}");
   restartAt = millis() + 800;
@@ -159,8 +170,7 @@ void handleGlassesUpload() {
   if (up.status == UPLOAD_FILE_START) {
     otaError = "";
     otaReceived = 0;
-    if (const char *why = requestProblem()) { otaError = why; return; }
-    if (cfg.pin.length() && web.arg("pin") != cfg.pin) { otaError = "locked"; return; }
+    if (!uploadAllowed()) return;
     if (!p) { otaError = "This base has no spare firmware slot (flash it once over USB with the OTA layout)"; return; }
     stopOffer();
     forgetGlassesImg();
@@ -197,7 +207,7 @@ void handleGlassesUpload() {
 }
 
 void handleGlassesDone() {
-  if (otaError == "locked") return (void)pinOk();
+  if (otaError == "locked") return sendLocked();
   if (otaError.length()) return sendJson("{\"error\":\"" + jsonEscape(otaError) + "\"}", 400);
   sendJson(otaJson());
 }
