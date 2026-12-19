@@ -92,6 +92,10 @@ progress{width:100%;height:14px}h3{font-size:16px;margin:14px 0 4px}
 <section><details open><summary><h2>Look</h2></summary>
 <div class=row><button id=demo class=primary>&#9654; Play demo</button></div>
 <p class=hint>Plays a scale, a held chord, a pitch bend and a drum groove on the strip and the glasses, so you can try a look without a keyboard.</p>
+<h3>Saved looks</h3>
+<div class=row id=looks></div>
+<p class=hint>Tap a look to use it (no PIN needed). Program Change 9 to 16 on the control channel recalls looks 1 to 8.</p>
+<div class=row><select id=look_slot aria-label="Look slot"></select><input id=look_name maxlength=16 placeholder="Name, e.g. Ballad" aria-label="Look name"><button id=look_save>Save current look</button><button id=look_clear>Clear slot</button></div>
 <label><span>Strip brightness</span><span class=range><input id=brightness type=range min=0 max=255 class=live><output></output></span></label>
 <p class=hint>Everything below shows on the strip and the glasses: effect, fade, width, speed, background, beat pulse, mod-wheel sparkle, pitch bend and drum pads, including knobs set up under Knobs and pads.</p>
 <label><span>Effect</span><select id=effect class=live><option value=0>Keys</option><option value=1>Glow</option><option value=2>Ripple</option><option value=3>Comet</option><option value=4>Flash whole strip</option></select></label>
@@ -271,6 +275,15 @@ $('#panic').onclick=()=>act('/api/panic','All notes off');
 $('#bo').onclick=()=>act('/api/blackout',st.blackout?'Lights back on':'Blackout: all lights dark',{on:st.blackout?0:1}).then(status);
 $('#reboot').onclick=e=>arm(e.target,()=>act('/api/reboot').then(()=>restarting('Restarting, back in about 15 s')),'Tap again to restart');
 $('#factory').onclick=e=>arm(e.target,()=>act('/api/factory').then(()=>restarting('Erased. Join the NoteFlare hotspot (password noteflare) to set up again.')),'Tap again to erase everything');
+function looks(l){const b=$('#looks');b.innerHTML='';const d=document.createElement('button');d.textContent='Default look';
+d.onclick=()=>arm(d,()=>api('/api/look',{action:'recall',slot:0}).then(r=>{if(r.error)return toast(r.error,4000,'bad');toast('Default look',2000,'good')},fail),'Tap again for the default look');b.append(d);
+const sel=$('#look_slot'),cur=sel.value;sel.innerHTML='';l.forEach(x=>{const o=document.createElement('option');o.value=x.slot;o.textContent=x.slot+(x.used?': '+x.name:': (empty)');sel.append(o);
+if(!x.used)return;const t=document.createElement('button');t.textContent=x.slot+' '+x.name;t.onclick=()=>api('/api/look',{action:'recall',slot:x.slot}).then(r=>{if(r.error)return toast(r.error,4000,'bad');toast(x.name,2000,'good')},fail);b.append(t)});if(cur)sel.value=cur}
+function loadLooks(){api('/api/looks').then(r=>looks(r.looks)).catch(()=>{})}
+$('#look_save').onclick=()=>{const n=$('#look_name').value.trim();if(!n){toast('Give the look a name',4000,'bad');return}
+api('/api/look',{action:'save',slot:$('#look_slot').value,name:n}).then(r=>{if(r.error)return toast(r.error,5000,'bad');looks(r.looks);$('#look_name').value='';toast('Saved as '+n,3000,'good')},fail)};
+$('#look_clear').onclick=e=>arm(e.target,()=>api('/api/look',{action:'clear',slot:$('#look_slot').value}).then(r=>{if(r.error)return toast(r.error,4000,'bad');looks(r.looks)},fail),'Tap again to clear');
+loadLooks();
 $('#lockbar').onsubmit=async e=>{e.preventDefault();pin=$('#pinin').value;try{await api('/api/config',{});try{sessionStorage.pin=pin}catch(x){}$('#pinin').value='';showLock(0);toast('Unlocked in this browser tab',3000,'good')}catch(x){if(x.message=='locked')toast('That PIN is wrong. Try again.',5000,'bad');else fail(x)}};
 $('#showpw').onclick=e=>{const p=$('#wifi_pass'),s=p.type=='password';p.type=s?'text':'password';e.target.textContent=s?'Hide':'Show';e.target.setAttribute('aria-pressed',s)};
 $('#savepin').onclick=async()=>{const v=$('#new_pin').value;if(!/^\d{4,8}$/.test(v)){toast('The PIN must be 4 to 8 digits',4000,'bad');return}

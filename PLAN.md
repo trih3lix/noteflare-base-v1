@@ -28,7 +28,7 @@ checks collect in "Bench checklist" below for the end.
 | 9 | #13 | Rate gate for discover / WLED lookup, PIN when set | done |
 | 10 | #12 | PIN 4-8 digits, constant-time compare, per-client throttle, first PIN from hotspot only, OTA needs a PIN; page + `ota_push.ps1` + guide note | done |
 | 11 | #14 (rest) | `latency_us`, `foreign_base`, wearables 32 -> 64 | done |
-| 12 | #16 | Presets: 8 slots + default, page, serial, PC 9-16 on the control channel | todo |
+| 12 | #16 | Presets: 8 slots + default, page, serial, PC 9-16 on the control channel | done (named "Saved looks") |
 | 13 | #15 | Flash limiter: design note first (`docs/flash_limiter.md`), then glasses-frame limiter + tests | todo |
 | 14 | #15 | Strip limiter (`strip_limit`), gentle mode, page | todo |
 | 15 | - | `FW_VERSION` 1.7, README/serial help, final full build, bench checklist complete | todo |
@@ -71,3 +71,7 @@ Filled in as rows land: what to check on a real base, and what each row could no
 - [ ] Row 11: play for a minute: `status` → `latency_us` avg in the low milliseconds, max under ~15 ms. Power a
   second base (or a v2) on the same channel: within 5 s `foreign_base` is true, the page shows the warning chip and
   the status LED does a yellow triple blink every 4 s; it clears ~5 s after the other base goes off.
+- [ ] Row 12: save two looks from the page (needs the PIN if set), recall them by tapping (no PIN) and by Program
+  Change 9/10 on the control channel; strip and glasses change, the page's controls follow. "Default look" puts
+  the look back to the built-in one without touching Wi-Fi/mode/MIDI/PIN. Survives a restart. Serial: `look`,
+  `look 2`, `look save 3 Test`, `look clear 3`.
