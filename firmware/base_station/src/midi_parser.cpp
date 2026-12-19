@@ -2,8 +2,13 @@
 
 namespace nf {
 
-MidiEvent MidiParser::feed(uint8_t b) {
+MidiEvent MidiParser::feed(uint8_t b, uint32_t now) {
   MidiEvent e;
+  lastByteAt_ = now;               // any byte counts as "still there"
+  if (b == 0xFE && !senseArmed_) {
+    if (senseSeen_ && now - senseAt_ <= SENSE_ARM_MS) senseArmed_ = true;
+    else { senseSeen_ = true; senseAt_ = now; }
+  }
   if (b >= 0xF8) {                 // realtime: report it, keep the message being collected
     e.kind = MidiEvent::REALTIME;
     e.status = b;
@@ -36,6 +41,12 @@ MidiEvent MidiParser::feed(uint8_t b) {
   e.d1 = data_[0];
   e.d2 = need == 2 ? data_[1] : 0;
   return e;
+}
+
+bool MidiParser::senseTimedOut(uint32_t now) {
+  if (!senseArmed_ || now - lastByteAt_ <= SENSE_TIMEOUT_MS) return false;
+  senseArmed_ = senseSeen_ = false;
+  return true;
 }
 
 }  // namespace nf

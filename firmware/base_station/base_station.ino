@@ -327,7 +327,6 @@ const uint8_t SRC_DIN = 0, SRC_USB = 1;
 uint32_t heldMask[128], susMask[128], sostenutoMask[128];
 bool     slotPedal[32], slotSostenuto[32];
 uint8_t  noteVelocity[128];
-uint32_t senseAt = 0;          // last byte from a DIN keyboard that sends Active Sensing (0 = it doesn't)
 
 void updateNote(uint8_t note) {
   uint8_t vel = (heldMask[note] | susMask[note] | sostenutoMask[note]) ? noteVelocity[note] : 0;
@@ -483,7 +482,7 @@ void applyMessage(uint8_t status, uint8_t d1, uint8_t d2, uint8_t src) {
 // Clock, Start, Continue, Stop, Active Sensing, Reset
 void applyRealtime(uint8_t b, bool fromDin) {
   if (b == 0xFE) {
-    if (fromDin) senseAt = millis();
+    // Active Sensing: the DIN parser tracks it (src/midi_parser.*); nothing to do here
   } else if (b == 0xFF) {                   // System Reset: back to a clean state
     if (fromDin) return;                    // on DIN a cable glitch can look like 0xFF: only trust it from the DAW
     allNotesOff(-1, true);
@@ -508,8 +507,7 @@ void forwardToUsb(uint8_t status, uint8_t d1, uint8_t d2) {
 nf::MidiParser dinParser;
 
 void dinByte(uint8_t b) {
-  if (senseAt) senseAt = millis();   // Active Sensing: any byte counts as "still there"
-  nf::MidiEvent e = dinParser.feed(b);
+  nf::MidiEvent e = dinParser.feed(b, millis());
   switch (e.kind) {
     case nf::MidiEvent::REALTIME:    // handle and pass on to the DAW
       applyRealtime(e.status, true);
@@ -866,10 +864,8 @@ void loop() {
   radioWatchdog(now);
 
   // DIN keyboard sent Active Sensing and then went quiet: cable pulled or keyboard off
-  if (senseAt && now - senseAt > 330) {
-    senseAt = 0;
-    allNotesOff(-1);
-  }
+  // Only the keyboard's own notes and pedals: what the DAW holds over USB keeps sounding
+  if (dinParser.senseTimedOut(now)) clearSource(SRC_DIN);
 
   // Computer unplugged, asleep or the DAW port closed mid-note: the note-offs will never come
   if (usbGone) {

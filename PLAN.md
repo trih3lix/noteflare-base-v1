@@ -18,7 +18,7 @@ checks collect in "Bench checklist" below for the end.
 | # | Issue(s) | Work | Status |
 |---|---|---|---|
 | 1 | #14 (tests part) | `tests/harness.h`, `tests/run_tests.ps1`, `tools/build.ps1`; move the DIN parser into `src/midi_parser.*` (behaviour unchanged) with tests | done |
-| 2 | #7, #6 | Arm sensing on two 0xFE within 1 s; timeout clears DIN only. Tests | todo |
+| 2 | #7, #6 | Arm sensing on two 0xFE within 1 s; timeout clears DIN only. Tests | done |
 | 3 | #4, #5 | `settingsFrozen`; range-check loaded settings (`src/settings_rules.*`, tests) | todo |
 | 4 | #8, #10 | Read once / `portMUX` around drum ring / `beatStrong` before `beatSeq`; Both mode 40 fps for every frame | todo |
 | 5 | #1, #2 | Always the hidden one-time update network; offer built locally, published under a lock | todo |
@@ -38,3 +38,6 @@ Filled in as rows land: what to check on a real base, and what each row could no
 
 - [ ] Row 1: play a keyboard over DIN with a DAW open: notes, sustain, pitch bend, MIDI clock and Song Position
   all still reach the glasses/strip and the DAW (the DIN parser moved to `src/midi_parser.*`).
+- [ ] Row 2: keyboard that sends Active Sensing (most Yamaha/Roland): hold a DAW note over USB and a pedalled
+  chord on the keyboard, pull the DIN cable: the keyboard's notes go out within ~0.35 s, the DAW note stays lit.
+  A keyboard that doesn't send sensing: notes never clear by themselves.
