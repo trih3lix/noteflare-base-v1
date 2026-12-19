@@ -23,7 +23,9 @@ if (-not $NoBuild) {
   if ($LASTEXITCODE) { throw "Build failed" }
 }
 $pinHeader = if ($Pin) { @("-H", "X-NoteFlare-Pin: $Pin") } else { @() }
-$r = curl.exe -s -S --max-time 120 -H "X-NoteFlare: 1" @pinHeader -F "file=@$out/base_station.ino.bin" "http://$Address/api/ota/base"
+# v1.7 reads the PIN from the header; a v1.6 base being updated to v1.7 only reads it from the address
+$q = if ($Pin) { "?pin=$([uri]::EscapeDataString($Pin))" } else { "" }
+$r = curl.exe -s -S --max-time 120 -H "X-NoteFlare: 1" @pinHeader -F "file=@$out/base_station.ino.bin" "http://$Address/api/ota/base$q"
 Write-Host $r
 if ($r -match '"error":"[^"]' -or $r -match '"locked":true' -or -not $r) { throw "Rejected: $r" }
 Write-Host "Base updating; waiting for it to come back..."

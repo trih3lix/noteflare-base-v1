@@ -8,14 +8,19 @@
 //   Both     both at once
 //
 // Merges notes from the keyboard and the DAW into one 128-note state. The glasses get the
-// whole state on every change plus every 25 ms (KEEPALIVE_MS; 50 ms while also streaming to a WLED),
-// so a lost packet is corrected on the next
-// one and no key can get stuck lit. Keyboard messages are also passed on to the DAW over USB.
+// whole state on every change (repeated twice) plus every 25 ms (50 ms while also streaming to a WLED;
+// timing in src/radio_sched.h), so a lost packet is corrected on the next one and no key can get stuck
+// lit. Every frame to the glasses goes through the flash limiter (src/flash_limiter.*, setting
+// flash_limit). Keyboard messages are also passed on to the DAW over USB.
+//
+// The plain C++ logic lives in src/ and is tested on a PC: tools/build.ps1 runs the tests and compiles.
 //
 // Changing settings (no reflashing needed):
 //   Phone/PC browser  Glasses mode: join the Wi-Fi "NoteFlare-XXXX" (password noteflare),
 //                     the page pops up, or open http://192.168.4.1
 //                     WLED/Both mode: http://noteflare.local on the home Wi-Fi
+//                     Updates over Wi-Fi need a settings PIN (4-8 digits); set the first one from the
+//                     hotspot or over USB serial ("set pin 1234")
 //   BOOT button       press: next mode (Glasses -> WLED -> Both), the base restarts
 //                     hold 3 s: restart into the setup hotspot (if the home Wi-Fi changed)
 //   USB serial        "help" lists commands, e.g.  set mode wled   set wled_host 192.168.1.50
@@ -24,6 +29,7 @@
 //   at power-up, 1 s in the mode colour: magenta = Glasses, orange = WLED, white = Both
 //   dim cyan = joining the home Wi-Fi, cyan blink every 3 s = setup hotspot is on
 //   green flash = DIN MIDI, blue flash = USB MIDI, solid red = radio failed to start
+//   (the full list of background patterns is above statusTick())
 //
 // Arduino IDE setup (esp32 core 3.x by Espressif Systems; built and tested with 3.3.7):
 //   Tools > Board:            "ESP32S3 Dev Module"
@@ -60,7 +66,7 @@
 #include "src/flash_limiter.h"
 #include "src/strip_limiter.h"
 
-#define FW_VERSION "1.6"            // NoteFlare v1.6 (shown on the settings page and by "status")
+#define FW_VERSION "1.7"            // NoteFlare v1.7 (shown on the settings page and by "status")
 
 // ---------------- Wiring / fixed settings ----------------
 // (everything else is on the settings page, see settings.h)

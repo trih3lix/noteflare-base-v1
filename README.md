@@ -17,6 +17,25 @@ more features) is a separate product and isn't in this repo.
 
 ![Box, DIN end](base_box_render_din_end.png)
 
+## What's new in v1.7
+
+- **Flash limiters** for the glasses and the strip: whole-view flashes from drums, the beat pulse and the Flash
+  effect are held to 3 a second (2 with a red accent), softened rather than dropped. On by default. A
+  **gentle mode** removes flashes and fast motion altogether. See [docs/flash_limiter.md](docs/flash_limiter.md),
+  and check the light at the eye before using glasses near an audience.
+- **Saved looks**: 8 looks plus the default one, recalled from the page, serial or Program Change 9-16 on the
+  control channel.
+- **Security**: the settings page only answers to its own address and to itself (no cross-site changes),
+  PINs are 4-8 digits with a wrong-PIN lockout, and Wi-Fi updates need a PIN. The glasses-update offer
+  never sends the hotspot password over the radio.
+- **Reliability**: a stray Active Sensing byte or a quiet keyboard no longer clears the computer's notes,
+  bad stored settings can't stop the base starting, a Wi-Fi scan can't trip the radio watchdog, and the
+  radio leaves more air for repeats when you play fast.
+- **Diagnostics** in `status`: MIDI-to-radio latency, another base on the same channel, how often the
+  limiters acted.
+
+The build guide PDF still describes v1.6 for setup; the PIN and update steps above are the differences.
+
 ## Build one
 
 Everything is in the **[Base Station Build Guide (PDF)](NoteFlare_Base_Station_Build_Guide.pdf)**:

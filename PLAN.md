@@ -30,8 +30,8 @@ checks collect in "Bench checklist" below for the end.
 | 11 | #14 (rest) | `latency_us`, `foreign_base`, wearables 32 -> 64 | done |
 | 12 | #16 | Presets: 8 slots + default, page, serial, PC 9-16 on the control channel | done (named "Saved looks") |
 | 13 | #15 | Flash limiter: design note first (`docs/flash_limiter.md`), then glasses-frame limiter + tests | done |
-| 14 | #15 | Strip limiter (`strip_limit`), gentle mode, page | todo |
-| 15 | - | `FW_VERSION` 1.7, README/serial help, final full build, bench checklist complete | todo |
+| 14 | #15 | Strip limiter (`strip_limit`), gentle mode, page | done |
+| 15 | - | `FW_VERSION` 1.7, README/serial help, final full build, bench checklist complete | done |
 
 ## Bench checklist (for Jason, after row 15)
 Filled in as rows land: what to check on a real base, and what each row could not prove on the PC.
@@ -80,3 +80,12 @@ Filled in as rows land: what to check on a real base, and what each row could no
   the Flash effect, then a red accent. Count full-brightness whole-view flashes per second: no more than 2 (red)
   or 3 (amber `#FFA000`); the softened ones clearly dimmer. Notes always light immediately. `status` →
   `flash_demoted` rises. Then turn the limiter off and confirm the difference is visible.
+- [ ] Row 14: strip in WLED mode: Flash effect with fast notes and a strobing look (background flipping by knob)
+  are slowed to at most 3 big changes a second (`strip_limited` rises); normal playing looks unchanged. Gentle
+  mode on: glow only on strip and glasses, no beat pulse, sparkle or drum flashes, slow fades.
+
+### Before flashing v1.7 onto the living-room base
+- From v1.6 to v1.7: `.\tools\ota_push.ps1` (add `-Pin <PIN>` if the v1.6 base has one) works as before.
+- After that, v1.7 refuses Wi-Fi updates until a PIN is set: set one from a phone on the hotspot or over USB
+  (`set pin 1234`), then `.\tools\ota_push.ps1 -Pin 1234` for later updates.
+- After flashing: `status` shows `"version":"1.7"`, no `bad_settings`, the glasses light, the strip streams.
