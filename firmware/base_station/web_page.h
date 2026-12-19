@@ -155,6 +155,8 @@ progress{width:100%;height:14px}h3{font-size:16px;margin:14px 0 4px}
 <label><span>Aftertouch brightens keys</span><input id=pressure type=checkbox class=live></label>
 <label><span>Mod wheel adds sparkle</span><input id=mod_sparkle type=checkbox class=live></label>
 <label><span>Flash limiter (glasses)<span class=sub>keeps whole-view flashes from drums, the beat and the Flash effect to 3 a second (2 when the accent is red), for wearers with photosensitive epilepsy. Notes are never held back. Leave it on near an audience.</span></span><input id=flash_limit type=checkbox class=live></label>
+<label><span>Flash limiter (strip)<span class=sub>the same for the LED strip or matrix: changes of the whole strip's brightness at most 3 a second</span></span><input id=strip_limit type=checkbox class=live></label>
+<label><span>Gentle mode<span class=sub>for audiences and anyone who wants less motion: glow only, no beat pulse, sparkle or drum flashes, slow fades</span></span><input id=gentle type=checkbox class=live></label>
 <label><span>Beat pulse from MIDI clock</span><span class=range><input id=beat_level type=range min=0 max=255 class=live><output></output></span></label>
 <label><span>Control channel<span class=sub>Program 1-5 picks the effect, CC7 sets brightness; its notes are ignored</span></span><select id=ctl_ch class=live></select></label>
 </details></section>

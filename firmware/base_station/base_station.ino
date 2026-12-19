@@ -58,6 +58,7 @@
 #include "src/diag.h"
 #include "src/glasses_frame.h"
 #include "src/flash_limiter.h"
+#include "src/strip_limiter.h"
 
 #define FW_VERSION "1.6"            // NoteFlare v1.6 (shown on the settings page and by "status")
 
@@ -167,13 +168,14 @@ void buildFrame() {
   else memcpy(frame.velocity, (const void *)state.velocity, sizeof frame.velocity);
   int8_t eo = effectOverride;   // read once: the loop core may reset it to -1 between two reads
   frame.effect = eo >= 0 ? eo : cfg.effect;
+  if (cfg.gentle && frame.effect >= 2) frame.effect = 1;   // gentle mode: ripple, comet and flash become glow
   frame.spread = cfg.spread;
   frame.speed = cfg.speed;
-  frame.fadeMs = cfg.fadeMs;
+  frame.fadeMs = cfg.gentle && cfg.fadeMs < 600 ? 600 : cfg.fadeMs;   // gentle: slow fades
   uint32_t bg = blackout ? 0 : cfg.background;
   frame.background[0] = bg >> 16; frame.background[1] = bg >> 8; frame.background[2] = bg;
-  frame.modWheel = cfg.modSparkle && !blackout ? modWheel : 0;
-  frame.beatLevel = blackout ? 0 : cfg.beatLevel;
+  frame.modWheel = cfg.modSparkle && !blackout && !cfg.gentle ? modWheel : 0;
+  frame.beatLevel = blackout || cfg.gentle ? 0 : cfg.beatLevel;
   int lastCh = lastNote >= 0 ? noteChan[lastNote] : 0;
   frame.bendCents = cfg.bendRange ? (int32_t)chanBend[lastCh] * cfg.bendRange * 100 / 8192 : 0;
   portENTER_CRITICAL(&cueLock);   // the counts and what they count, from the same moment

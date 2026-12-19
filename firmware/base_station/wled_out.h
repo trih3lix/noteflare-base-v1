@@ -33,6 +33,7 @@ String    wledIpFor;                     // the wledHost that wledIp was looked 
 uint32_t  wledLookupAt = 0;
 
 uint8_t   ledBuf[MAX_LEDS * 3];          // finished frame, in WLED order
+nf::StripLimiter stripLimiter;           // setting strip_limit
 uint16_t  acc[MAX_LEDS * 3];             // additive mixing buffer
 uint8_t   spark[MAX_LEDS];               // sparkle layer (mod wheel, hi-hats, cymbals), fades by itself
 int16_t   spanA[128], spanB[128];        // LEDs [a, b) for each note, a = -1 if the note isn't shown
@@ -313,6 +314,7 @@ void sparkAt(int i, uint8_t v) {
 
 // General MIDI drum map (channel 10 by default)
 void drumHit(uint8_t note, uint8_t vel) {
+  if (cfg.gentle) return;   // gentle mode: no drum flashes on the strip or the glasses
   uint32_t now = millis();
   portENTER_CRITICAL(&cueLock);
   for (int i = 3; i > 0; i--) { drumRing[i][0] = drumRing[i - 1][0]; drumRing[i][1] = drumRing[i - 1][1]; }
@@ -478,6 +480,7 @@ bool renderFrame(uint32_t now, const uint8_t *held) {
   float r, g, b;
   int8_t eo = effectOverride;   // read once: Program Change may reset it meanwhile
   uint8_t effect = eo >= 0 ? eo : cfg.effect;
+  if (cfg.gentle && effect >= 2) effect = 1;   // gentle mode: ripple, comet and flash become glow
   int width = cfg.spread + 1;
   float semitone = (float)n / (abs(cfg.noteHigh - cfg.noteLow) + 1);   // LEDs per semitone, for bends
 
@@ -563,7 +566,7 @@ bool renderFrame(uint32_t now, const uint8_t *held) {
   } else cymbalAmp = 0;
 
   // Mod wheel: sparkle over whatever is lit
-  if (modWheel && cfg.modSparkle) {
+  if (modWheel && cfg.modSparkle && !cfg.gentle) {
     float chance = modWheel / 127.0f * 0.06f * frames;
     for (int i = 0; i < n; i++) {
       uint16_t *p = &acc[i * 3];
@@ -583,7 +586,7 @@ bool renderFrame(uint32_t now, const uint8_t *held) {
   busy |= anySpark;
 
   // Beat pulse from MIDI clock
-  if (cfg.beatLevel && beatAt && now - beatAt < 200 && now - lastClockAt < 500) {
+  if (cfg.beatLevel && !cfg.gentle && beatAt && now - beatAt < 200 && now - lastClockAt < 500) {
     // square root: the gamma curve would otherwise crush a dim pulse to nothing
     float amp = sqrtf(cfg.beatLevel / 255.0f * (beatStrong ? 1.0f : 0.4f)) * (1 - (now - beatAt) / 200.0f);
     accentColor(r, g, b);
@@ -716,6 +719,8 @@ void ledsLoop(uint32_t now, const uint8_t *held, bool wledOutput, bool online) {
   if (!framePacer.due(now, ledsDirty, cfg.mode == MODE_BOTH)) return;
   ledsDirty = false;
   bool busy = renderFrame(now, held) || blackout;
+  // Strip flash limiter (src/strip_limiter.*): whole-strip changes at most 3 a second (2 for a red accent)
+  if (cfg.stripLimit) stripLimiter.process(ledBuf, min<int>(cfg.ledCount, MAX_LEDS) * 3, now, nf::FlashLimiter::saturatedRed(cfg.color));
   if (busy) lastActivity = now;
   if (!send) return;
 
