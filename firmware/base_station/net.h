@@ -293,7 +293,7 @@ String statusJson() {
              foreignBaseMac[3], foreignBaseMac[4], foreignBaseMac[5]);
     s += ",\"foreign_mac\":\"" + String(m) + "\"";
   }
-  s += ",\"flash_demoted\":" + String(flashLimiter.demoted());
+  s += ",\"flash_demoted\":" + String(flashLimiter.demoted()) + ",\"strip_limited\":" + String(stripLimiter.limited());
   s += ",\"diag\":{\"fails\":" + String(radioFails) + ",\"err\":" + String(radioLastErr) + ",\"cbs\":" + String(radioCbs) +
        ",\"task_ms_ago\":" + String(millis() - radioTaskTick) + ",\"ddp_fails\":" + String(ddpFails) +
        ",\"wifi\":" + String((int)WiFi.status()) + ",\"heap\":" + String(ESP.getFreeHeap()) +

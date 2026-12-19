@@ -41,6 +41,8 @@ struct Settings {
   bool     modSparkle  = true;           // mod wheel adds sparkle
   bool     flashLimit  = true;           // glasses flash limiter (docs/flash_limiter.md): at most 3 view-wide
                                          // flashes a second, 2 for a red accent
+  bool     stripLimit  = true;           // the same for the WLED strip / matrix (measured on the drawn frame)
+  bool     gentle      = false;          // gentle mode: glow only, no beat pulse, sparkle or drum flashes, slow fades
   uint8_t  beatLevel   = 100;            // MIDI clock beat pulse strength (0 = off)
 
   // Network. Glasses-only mode never joins the home Wi-Fi.
@@ -112,6 +114,8 @@ const Field FIELDS[] = {
   {"pressure",   F_BOOL,  &cfg.pressure,    0, 1,        0},
   {"mod_sparkle",F_BOOL,  &cfg.modSparkle,  0, 1,        0},
   {"flash_limit",F_BOOL,  &cfg.flashLimit,  0, 1,        0},
+  {"strip_limit",F_BOOL,  &cfg.stripLimit,  0, 1,        0},
+  {"gentle",     F_BOOL,  &cfg.gentle,      0, 1,        0},
   {"beat_level", F_U8,    &cfg.beatLevel,   0, 255,      0},
   {"wifi_ssid",  F_STR,   &cfg.wifiSsid,    0, 32,       RESTART},
   {"wifi_pass",  F_STR,   &cfg.wifiPass,    0, 63,       RESTART | SECRET},
