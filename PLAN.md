@@ -21,7 +21,7 @@ checks collect in "Bench checklist" below for the end.
 | 2 | #7, #6 | Arm sensing on two 0xFE within 1 s; timeout clears DIN only. Tests | done |
 | 3 | #4, #5 | `settingsFrozen`; range-check loaded settings (`src/settings_rules.*`, tests) | done |
 | 4 | #8, #10 | Read once / `portMUX` around drum ring / `beatStrong` before `beatSeq`; Both mode 40 fps for every frame | done |
-| 5 | #1, #2 | Always the hidden one-time update network; offer built locally, published under a lock | todo |
+| 5 | #1, #2 | Always the hidden one-time update network; offer built locally, published under a lock | done |
 | 6 | #3 | `radioPause()` around scans and AP switches; radio health in `src/radio_health.h` with tests | todo |
 | 7 | #9 | Send scheduler in `src/radio_sched.*` (7 ms gap, +4/+12 repeats, skip stale repeats) with tests | todo |
 | 8 | #11 | `X-NoteFlare` header on POSTs + Host check (`src/web_rules.*`, tests); page + `ota_push.ps1` | todo |
@@ -47,3 +47,7 @@ Filled in as rows land: what to check on a real base, and what each row could no
 - [ ] Row 4: Both mode with a ripple effect and drums: the strip runs about 40 fps (DDP packet count in
   `status`), drum hits on the glasses match the pads, the beat pulse's strong "1" lands on the downbeat, and a
   30-minute soak shows no `stallRestarts`. Program Change on the control channel switches effects cleanly.
+- [ ] Row 5: glasses update from the home Wi-Fi (Both/WLED mode): a pair joins `NoteFlare-XXXX-up` and updates.
+  From the setup hotspot (Glasses mode, `ap_pass` set to 20 characters): the page warns, the phone drops off,
+  a pair updates within the 5 minutes, then `NoteFlare-XXXX` comes back with the same password and the phone
+  rejoins. Glasses keep showing notes during both (ESP-NOW over the swapped network).
