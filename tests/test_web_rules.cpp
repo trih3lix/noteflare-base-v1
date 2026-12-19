@@ -34,3 +34,20 @@ TEST(empty_allowed_entries_never_match) {
   static const char *const NONE[] = {"", nullptr};
   CHECK(!hostAllowed("x", NONE, 2));
 }
+
+TEST(rate_gate_once_per_interval) {
+  nf::RateGate g(10000);
+  CHECK(g.take(0));                 // the first call is always allowed, even at millis() 0
+  CHECK(!g.take(9999));
+  CHECK_EQ(g.waitMs(9000), 1000);
+  CHECK(g.take(10000));
+  CHECK_EQ(g.waitMs(10000), 10000);
+  CHECK_EQ(g.waitMs(20000), 0);
+}
+
+TEST(rate_gate_wraps_safely) {
+  nf::RateGate g(10000);
+  CHECK(g.take(0xFFFFF000u));
+  CHECK(!g.take(0x00000100u));      // 4.3 s later, across the wrap
+  CHECK(g.take(0x00001800u));       // 10.2 s later
+}

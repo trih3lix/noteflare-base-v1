@@ -25,7 +25,7 @@ checks collect in "Bench checklist" below for the end.
 | 6 | #3 | `radioPause()` around scans and AP switches; radio health in `src/radio_health.h` with tests | done |
 | 7 | #9 | Send scheduler in `src/radio_sched.*` (7 ms gap, +4/+12 repeats, skip stale repeats) with tests | done |
 | 8 | #11 | `X-NoteFlare` header on POSTs + Host check (`src/web_rules.*`, tests); page + `ota_push.ps1` | done |
-| 9 | #13 | Rate gate for discover / WLED lookup, PIN when set | todo |
+| 9 | #13 | Rate gate for discover / WLED lookup, PIN when set | done |
 | 10 | #12 | PIN 4-8 digits, constant-time compare, per-client throttle, first PIN from hotspot only, OTA needs a PIN; page + `ota_push.ps1` + guide note | todo |
 | 11 | #14 (rest) | `latency_us`, `foreign_base`, wearables 32 -> 64 | todo |
 | 12 | #16 | Presets: 8 slots + default, page, serial, PC 9-16 on the control channel | todo |
@@ -61,3 +61,5 @@ Filled in as rows land: what to check on a real base, and what each row could no
   (save a setting, blackout, panic, upload). From another origin (e.g. a local HTML file with a form posting to
   http://noteflare.local/api/config) the base answers 400 "didn't come from the NoteFlare page". `curl -H
   "Host: evil.example" http://<ip>/api/status` → 400. `ota_push.ps1` still updates.
+- [ ] Row 9: page "Find WLED" and "Load segments" still work; a second press within 10 s says "Busy: try again in N s";
+  with a PIN set they ask for it. While playing, pressing them shows at most one ~1-3 s pause per 10 s.
