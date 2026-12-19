@@ -51,6 +51,7 @@
 #include <WiFi.h>
 #include <esp_wifi.h>
 #include <esp_now.h>
+#include "src/midi_parser.h"   // plain C++ logic, tested on the PC (tests/, tools/build.ps1)
 
 #define FW_VERSION "1.6"            // NoteFlare v1.6 (shown on the settings page and by "status")
 
@@ -502,49 +503,33 @@ void forwardToUsb(uint8_t status, uint8_t d1, uint8_t d2) {
   usbMidi.writePacket(&p);
 }
 
-// DIN parser: channel messages with running status, realtime bytes (which may arrive in the
-// middle of another message) and Song Position. Other SysEx / system common is skipped.
-uint8_t runningStatus = 0;
-uint8_t dinData[2];
-uint8_t dinCount = 0;
-bool    dinSpp = false;          // collecting the two data bytes of a Song Position Pointer
+// DIN parser (src/midi_parser.*): channel messages with running status, realtime bytes (which may
+// arrive in the middle of another message) and Song Position. Other SysEx / system common is skipped.
+nf::MidiParser dinParser;
 
 void dinByte(uint8_t b) {
   if (senseAt) senseAt = millis();   // Active Sensing: any byte counts as "still there"
-  if (b >= 0xF8) {                   // realtime: handle and pass on to the DAW, keep parsing
-    applyRealtime(b, true);
-    if (b != 0xFE && b != 0xFF) {    // never pass on Reset: a wiring glitch can look like 0xFF
-      midiEventPacket_t p = {0x0F, b, 0, 0};
-      usbMidi.writePacket(&p);
-    }
-    return;
+  nf::MidiEvent e = dinParser.feed(b);
+  switch (e.kind) {
+    case nf::MidiEvent::REALTIME:    // handle and pass on to the DAW
+      applyRealtime(e.status, true);
+      if (e.status != 0xFE && e.status != 0xFF) {   // never pass on Reset: a wiring glitch can look like 0xFF
+        midiEventPacket_t p = {0x0F, e.status, 0, 0};
+        usbMidi.writePacket(&p);
+      }
+      break;
+    case nf::MidiEvent::SONG_POSITION:
+      songPosition(e.position);
+      break;
+    case nf::MidiEvent::CHANNEL:
+      applyMessage(e.status, e.d1, e.d2, SRC_DIN);
+      forwardToUsb(e.status, e.d1, e.d2);
+      logMessage("DIN", e.status, e.d1, e.d2);
+      flashStatus(0, 60, 0);
+      break;
+    default:
+      break;
   }
-  if (b & 0x80) {                            // status byte
-    runningStatus = b < 0xF0 ? b : 0;        // sysex / system common cancel running status
-    dinSpp = b == 0xF2;
-    dinCount = 0;
-    return;
-  }
-  if (dinSpp) {
-    dinData[dinCount++] = b;
-    if (dinCount == 2) {
-      songPosition((dinData[1] << 7) | dinData[0]);
-      dinSpp = false;
-      dinCount = 0;
-    }
-    return;
-  }
-  if (!runningStatus) return;                // sysex body or stray data
-  dinData[dinCount++] = b;
-  uint8_t type = runningStatus & 0xF0;
-  uint8_t needed = (type == 0xC0 || type == 0xD0) ? 1 : 2;
-  if (dinCount < needed) return;
-  dinCount = 0;
-  uint8_t d2 = needed == 2 ? dinData[1] : 0;
-  applyMessage(runningStatus, dinData[0], d2, SRC_DIN);
-  forwardToUsb(runningStatus, dinData[0], d2);
-  logMessage("DIN", runningStatus, dinData[0], d2);
-  flashStatus(0, 60, 0);
 }
 
 void readUsb() {

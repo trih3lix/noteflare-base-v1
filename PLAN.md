@@ -1,0 +1,40 @@
+# Base firmware v1.7: fix plan
+
+Working list for issues #1-16. One iteration = one row: branch, fix, host tests + ESP32 compile, PR with
+"Fixes #n", merge, tick the row here (in the same PR). No base is flashed while this list is open; hardware
+checks collect in "Bench checklist" below for the end.
+
+## Rules
+- Branch from `origin/main` as `fix/<issue>-<slug>`. One PR per row, squash-merge once `tools/build.ps1` passes.
+- `tools/build.ps1` = host tests (`tests/run_tests.ps1`, zig/g++/clang++/cl) + `arduino-cli compile` for the
+  V1 FQBN (esp32 core 3.3.7). Report flash size in each PR body. The app slot is 1.9 MB (`min_spiffs`).
+- Testable logic goes in `firmware/base_station/src/` as plain C++ (no Arduino headers), each with
+  `tests/test_*.cpp`. The sketch includes them. Arduino builds `src/` recursively.
+- Keep the glasses protocol (PN2 v3 / PNS v1-v4 / PNU v1) byte-for-byte: no glasses update needed.
+- This repo is public and MIT: write everything in V1's own code, and copy nothing from elsewhere.
+- `FW_VERSION` becomes "1.7" in the last row.
+
+## Rows (in order)
+| # | Issue(s) | Work | Status |
+|---|---|---|---|
+| 1 | #14 (tests part) | `tests/harness.h`, `tests/run_tests.ps1`, `tools/build.ps1`; move the DIN parser into `src/midi_parser.*` (behaviour unchanged) with tests | done |
+| 2 | #7, #6 | Arm sensing on two 0xFE within 1 s; timeout clears DIN only. Tests | todo |
+| 3 | #4, #5 | `settingsFrozen`; range-check loaded settings (`src/settings_rules.*`, tests) | todo |
+| 4 | #8, #10 | Read once / `portMUX` around drum ring / `beatStrong` before `beatSeq`; Both mode 40 fps for every frame | todo |
+| 5 | #1, #2 | Always the hidden one-time update network; offer built locally, published under a lock | todo |
+| 6 | #3 | `radioPause()` around scans and AP switches; radio health in `src/radio_health.h` with tests | todo |
+| 7 | #9 | Send scheduler in `src/radio_sched.*` (7 ms gap, +4/+12 repeats, skip stale repeats) with tests | todo |
+| 8 | #11 | `X-NoteFlare` header on POSTs + Host check (`src/web_rules.*`, tests); page + `ota_push.ps1` | todo |
+| 9 | #13 | Rate gate for discover / WLED lookup, PIN when set | todo |
+| 10 | #12 | PIN 4-8 digits, constant-time compare, per-client throttle, first PIN from hotspot only, OTA needs a PIN; page + `ota_push.ps1` + guide note | todo |
+| 11 | #14 (rest) | `latency_us`, `foreign_base`, wearables 32 -> 64 | todo |
+| 12 | #16 | Presets: 8 slots + default, page, serial, PC 9-16 on the control channel | todo |
+| 13 | #15 | Flash limiter: design note first (`docs/flash_limiter.md`), then glasses-frame limiter + tests | todo |
+| 14 | #15 | Strip limiter (`strip_limit`), gentle mode, page | todo |
+| 15 | - | `FW_VERSION` 1.7, README/serial help, final full build, bench checklist complete | todo |
+
+## Bench checklist (for Jason, after row 15)
+Filled in as rows land: what to check on a real base, and what each row could not prove on the PC.
+
+- [ ] Row 1: play a keyboard over DIN with a DAW open: notes, sustain, pitch bend, MIDI clock and Song Position
+  all still reach the glasses/strip and the DAW (the DIN parser moved to `src/midi_parser.*`).
