@@ -212,7 +212,7 @@ function toast(t,ms,k){const e=$('#toast');e.textContent=t;e.className='show'+(k
 function labelOf(k){if(LBL[k])return LBL[k];const e=document.getElementById(k),l=e&&e.closest('label');return l?l.querySelector('span').firstChild.textContent.trim():k}
 const nice=s=>s.replace(/^(\w+):/,(m,k)=>labelOf(k)+':');
 async function api(u,d){const o={signal:AbortSignal.timeout?AbortSignal.timeout(5000):undefined};
-if(d){if(pin)d.pin=pin;o.method='POST';o.body=new URLSearchParams(d)}
+if(d){if(pin)d.pin=pin;o.method='POST';o.body=new URLSearchParams(d);o.headers={'X-NoteFlare':'1'}}
 const r=await fetch(u,o);if(r.status==403){pin='';try{sessionStorage.removeItem('pin')}catch(e){}showLock(1);toast('Not saved: settings are locked. Type the PIN at the top of the page.',6000,'bad');throw new Error('locked')}
 if(!r.ok&&r.status!=400)throw new Error('http');return r.json()}
 const fail=e=>{if(e.message!='locked')toast("Couldn't reach the base, so that didn't happen. Check this device is on the base's Wi-Fi.",6000,'bad')};
@@ -337,7 +337,7 @@ x.onload=()=>{pr.hidden=true;let r={};try{r=JSON.parse(x.responseText)}catch(e){
 if(x.status==403){showLock(1);toast('Settings are locked. Type the PIN at the top of the page.',6000,'bad');return}
 if(x.status!=200||r.error){toast(r.error||'Upload failed ('+x.status+')',8000,'bad');return}done(r)};
 x.onerror=()=>{pr.hidden=true;fail(new Error('net'))};
-x.open('POST',u+(pin?'?pin='+encodeURIComponent(pin):''));x.send(fd)}
+x.open('POST',u+(pin?'?pin='+encodeURIComponent(pin):''));x.setRequestHeader('X-NoteFlare','1');x.send(fd)}
 $('#upbase').onclick=e=>arm(e.target,()=>upload('/api/ota/base',$('#fbase').files[0],()=>restarting('Updated. The base restarts into the new firmware; back in about 15 s.')),'Tap again: the base restarts');
 $('#upgl').onclick=()=>upload('/api/ota/glasses',$('#fgl').files[0],r=>{st.ota=r;fwinfo();toast('Glasses firmware loaded'+(r.glasses_fw?' (v'+r.glasses_fw+')':''),3000,'good')});
 $('#offer').onclick=()=>{const on=!(st.ota&&st.ota.offer_s);api('/api/ota/offer',{on:on?1:0}).then(r=>{if(r.error)return toast(r.error,6000,'bad');st.ota=r;fwinfo();toast(!on?'Stopped sending':st.net=='hotspot'?'Sending to glasses for 5 minutes. This phone drops off the hotspot meanwhile: join it again afterwards.':'Sending to glasses for 20 minutes',on&&st.net=='hotspot'?9000:3000,'good')},fail)};

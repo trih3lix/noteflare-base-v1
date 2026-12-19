@@ -23,7 +23,7 @@ if (-not $NoBuild) {
   & $Cli compile --fqbn $fqbn --build-path $out $sketch | Select-String "error|Sketch uses"
   if ($LASTEXITCODE) { throw "Build failed" }
 }
-$r = curl.exe -s -S --max-time 120 -F "file=@$out/base_station.ino.bin" "http://$Address/api/ota/base$q"
+$r = curl.exe -s -S --max-time 120 -H "X-NoteFlare: 1" -F "file=@$out/base_station.ino.bin" "http://$Address/api/ota/base$q"
 Write-Host $r
 if ($r -match '"error":"[^"]' -or $r -match '"locked":true' -or -not $r) { throw "Rejected: $r" }
 Write-Host "Base updating; waiting for it to come back..."

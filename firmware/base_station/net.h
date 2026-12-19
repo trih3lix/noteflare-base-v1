@@ -16,6 +16,7 @@
 #include <HTTPClient.h>
 #include <esp_mac.h>
 #include "web_page.h"
+#include "src/web_rules.h"
 
 void startDemo();           // base_station.ino
 String otaJson();           // ota.h
@@ -184,8 +185,29 @@ void wentOnline() {
 
 void sendJson(const String &s, int code = 200) { web.send(code, "application/json", s); }
 
+// ---- Request checks (src/web_rules.*) ----
+// Host: the base answers only to its own names and addresses, so a page on another site that points its
+// own name at the base (DNS rebinding) can't read or change anything.
+bool hostOk() {
+  String ip = WiFi.localIP().toString(), ap = WiFi.softAPIP().toString(), local = cfg.hostname + ".local";
+  const char *names[] = {ip.c_str(), ap.c_str(), local.c_str(), cfg.hostname.c_str()};
+  return nf::hostAllowed(web.hostHeader().c_str(), names, 4);
+}
+const char *requestProblem() {   // nullptr = fine; for every POST
+  if (!hostOk()) return "Refused: open the settings page at the base's own address";
+  // A page on another site can send a plain form POST here, but not one with a custom header
+  if (web.header("X-NoteFlare") != "1") return "Refused: this request didn't come from the NoteFlare page";
+  return nullptr;
+}
+bool refuse(const char *why) {
+  sendJson(String("{\"errors\":[\"") + why + "\"],\"error\":\"" + why + "\"}", 400);
+  return false;
+}
+bool postOk() { const char *p = requestProblem(); return p ? refuse(p) : true; }
+
 // With a PIN set, every change needs it (sent by the page as the "pin" field)
 bool pinOk() {
+  if (!postOk()) return false;
   if (!cfg.pin.length() || web.arg("pin") == cfg.pin) return true;
   sendJson("{\"errors\":[\"Wrong or missing PIN\"],\"locked\":true}", 403);
   return false;
@@ -352,17 +374,27 @@ void handleScan() {
   sendJson("{\"networks\":" + s + "]}");
 }
 
+// An /api GET that only answers to the base's own names (hostOk)
+void onApiGet(const char *uri, std::function<void()> handler) {
+  web.on(uri, HTTP_GET, [handler] {
+    if (!hostOk()) return (void)refuse("Refused: open the settings page at the base's own address");
+    handler();
+  });
+}
+
 void setupWeb() {
+  static const char *HEADERS[] = {"X-NoteFlare"};
+  web.collectHeaders(HEADERS, 1);
   web.on("/", HTTP_GET, [] { web.send_P(200, "text/html", WEB_PAGE); });
-  web.on("/api/config", HTTP_GET, [] { sendJson(settingsJson()); });
+  onApiGet("/api/config", [] { sendJson(settingsJson()); });
   web.on("/api/config", HTTP_POST, handleConfigPost);
-  web.on("/api/status", HTTP_GET, [] { sendJson(statusJson()); });
-  web.on("/api/wled", HTTP_GET, handleWledProxy);
-  web.on("/api/discover", HTTP_GET, handleDiscover);
-  web.on("/api/scan", HTTP_GET, handleScan);
+  onApiGet("/api/status", [] { sendJson(statusJson()); });
+  onApiGet("/api/wled", handleWledProxy);
+  onApiGet("/api/discover", handleDiscover);
+  onApiGet("/api/scan", handleScan);
   // Live preview: the current frame as hex RGB, in strip order. Keeps the renderer running
   // for 2 s after each request, even in Glasses mode.
-  web.on("/api/frame", HTTP_GET, [] {
+  onApiGet("/api/frame", [] {
     previewUntil = millis() + 2000;
     static const char HEX_DIGITS[] = "0123456789abcdef";
     int bytes = cfg.ledCount * 3;
@@ -398,7 +430,7 @@ void setupWeb() {
     sendJson("{}");
   });
   // All off: clears every note, pedal, drum hit and override (a panic button; no PIN needed)
-  web.on("/api/panic", HTTP_POST, [] { panicAll(); sendJson("{}"); });
+  web.on("/api/panic", HTTP_POST, [] { if (!postOk()) return; panicAll(); sendJson("{}"); });
   // MIDI Learn: f = function index (mapping.h), -1 = stop waiting
   web.on("/api/maplearn", HTTP_POST, [] {
     if (!pinOk()) return;
