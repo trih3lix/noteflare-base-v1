@@ -102,6 +102,7 @@ void handleBaseUpload() {
   if (up.status == UPLOAD_FILE_START) {
     otaError = "";
     otaReceived = 0;
+    if (const char *why = requestProblem()) { otaError = why; return; }
     if (cfg.pin.length() && web.arg("pin") != cfg.pin) { otaError = "locked"; return; }
     stopOffer();                   // the spare slot is about to be overwritten
     forgetGlassesImg();
@@ -158,6 +159,7 @@ void handleGlassesUpload() {
   if (up.status == UPLOAD_FILE_START) {
     otaError = "";
     otaReceived = 0;
+    if (const char *why = requestProblem()) { otaError = why; return; }
     if (cfg.pin.length() && web.arg("pin") != cfg.pin) { otaError = "locked"; return; }
     if (!p) { otaError = "This base has no spare firmware slot (flash it once over USB with the OTA layout)"; return; }
     stopOffer();
@@ -307,7 +309,7 @@ void otaLoop(uint32_t now) {
 
 void setupOta() {
   loadGlassesImg();
-  web.on("/api/ota", HTTP_GET, [] { sendJson(otaJson()); });
+  onApiGet("/api/ota", [] { sendJson(otaJson()); });
   web.on("/api/ota/base", HTTP_POST, handleBaseDone, handleBaseUpload);
   web.on("/api/ota/glasses", HTTP_POST, handleGlassesDone, handleGlassesUpload);
   web.on("/api/ota/offer", HTTP_POST, [] {

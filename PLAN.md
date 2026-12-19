@@ -24,7 +24,7 @@ checks collect in "Bench checklist" below for the end.
 | 5 | #1, #2 | Always the hidden one-time update network; offer built locally, published under a lock | done |
 | 6 | #3 | `radioPause()` around scans and AP switches; radio health in `src/radio_health.h` with tests | done |
 | 7 | #9 | Send scheduler in `src/radio_sched.*` (7 ms gap, +4/+12 repeats, skip stale repeats) with tests | done |
-| 8 | #11 | `X-NoteFlare` header on POSTs + Host check (`src/web_rules.*`, tests); page + `ota_push.ps1` | todo |
+| 8 | #11 | `X-NoteFlare` header on POSTs + Host check (`src/web_rules.*`, tests); page + `ota_push.ps1` | done |
 | 9 | #13 | Rate gate for discover / WLED lookup, PIN when set | todo |
 | 10 | #12 | PIN 4-8 digits, constant-time compare, per-client throttle, first PIN from hotspot only, OTA needs a PIN; page + `ota_push.ps1` + guide note | todo |
 | 11 | #14 (rest) | `latency_us`, `foreign_base`, wearables 32 -> 64 | todo |
@@ -57,3 +57,7 @@ Filled in as rows land: what to check on a real base, and what each row could no
 - [ ] Row 7: fast trills and runs for 60 s in Glasses and in Both mode: the glasses' `loss` % in the page's list
   stays at or below v1.6's, no stuck keys, and the latency still feels immediate (new frames are now >= 7 ms
   apart; the second of two notes closer than that waits up to 5 ms).
+- [ ] Row 8: the page works at http://noteflare.local, at the base's IP and at http://192.168.4.1 on the hotspot
+  (save a setting, blackout, panic, upload). From another origin (e.g. a local HTML file with a form posting to
+  http://noteflare.local/api/config) the base answers 400 "didn't come from the NoteFlare page". `curl -H
+  "Host: evil.example" http://<ip>/api/status` → 400. `ota_push.ps1` still updates.
