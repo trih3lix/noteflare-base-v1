@@ -24,7 +24,6 @@
 
 const uint16_t DDP_PORT       = 4048;
 const uint16_t DDP_MAX_PIXELS = 480;     // 1440 bytes of RGB per UDP packet
-const uint32_t FRAME_MS       = 20;      // 50 frames per second
 const uint32_t KEEPALIVE_DDP  = 1000;    // resend a still frame this often so WLED doesn't time out
 const uint8_t  MAX_RIPPLES    = 32;
 
@@ -62,6 +61,9 @@ float     bpm = 0;
 // Drum hits
 float     kickAmp = 0, cymbalAmp = 0;
 uint32_t  drumAt = 0;
+// drumRing + drumSeq (and beatSeq + beatStrong) are written here on the loop core and copied by the radio task
+// on the other core: both sides hold cueLock, so a frame never carries a new count with old hits.
+portMUX_TYPE cueLock = portMUX_INITIALIZER_UNLOCKED;
 volatile uint8_t drumRing[4][2];         // last 4 hits for the glasses, newest first (note, velocity)
 volatile uint8_t drumSeq = 0, beatSeq = 0;
 
@@ -79,7 +81,8 @@ uint8_t   rippleNext = 0;
 uint8_t   learnStep = 0, learnFirst = 0;   // "learn range": 1 = waiting for the lowest key, 2 = highest
 uint32_t  testUntil = 0;                   // "light up range" test pattern
 uint32_t  previewUntil = 0;                // the web page's live preview is open
-uint32_t  lastActivity = 0, lastDdp = 0, lastFrame = 0;
+uint32_t  lastActivity = 0, lastDdp = 0;
+nf::FramePacer framePacer;
 bool glassesOn();          // base_station.ino
 bool      streaming = false;
 // A WLED that stops answering (switched off, unplugged): every DDP send fails. Streaming at it anyway
@@ -311,10 +314,12 @@ void sparkAt(int i, uint8_t v) {
 // General MIDI drum map (channel 10 by default)
 void drumHit(uint8_t note, uint8_t vel) {
   uint32_t now = millis();
+  portENTER_CRITICAL(&cueLock);
   for (int i = 3; i > 0; i--) { drumRing[i][0] = drumRing[i - 1][0]; drumRing[i][1] = drumRing[i - 1][1]; }
   drumRing[0][0] = note;
   drumRing[0][1] = vel;
-  drumSeq++;
+  drumSeq = drumSeq + 1;
+  portEXIT_CRITICAL(&cueLock);
   changed = true;   // the glasses get it in the next frame, not the next keepalive
   lastActivity = drumAt = now;
   int n = lineLen;
@@ -365,9 +370,11 @@ void clockMessage(uint8_t b, bool fromDin) {
     beatStart = now;
     if (clockRunning) {
       beatAt = now;
-      beatSeq++;
-      changed = true;
+      portENTER_CRITICAL(&cueLock);   // the flag and the count go out together
       beatStrong = (clockTicks / 24) % 4 == 0;
+      beatSeq = beatSeq + 1;
+      portEXIT_CRITICAL(&cueLock);
+      changed = true;
       if (cfg.beatLevel) lastActivity = now;
     }
   }
@@ -469,7 +476,8 @@ bool renderFrame(uint32_t now, const uint8_t *held) {
   memset(acc, 0, n * 3 * sizeof acc[0]);
 
   float r, g, b;
-  uint8_t effect = effectOverride >= 0 ? effectOverride : cfg.effect;
+  int8_t eo = effectOverride;   // read once: Program Change may reset it meanwhile
+  uint8_t effect = eo >= 0 ? eo : cfg.effect;
   int width = cfg.spread + 1;
   float semitone = (float)n / (abs(cfg.noteHigh - cfg.noteLow) + 1);   // LEDs per semitone, for bends
 
@@ -704,11 +712,8 @@ void ledsLoop(uint32_t now, const uint8_t *held, bool wledOutput, bool online) {
   if (!send) streaming = false;
   if (!send && !timerRunning(previewUntil, now) && !timerRunning(testUntil, now)) return;
 
-  // Steady 50 fps, but a new note is drawn straight away (after at least 5 ms) for low latency
-  // New notes are drawn straight away, but no faster than 40 fps while the glasses share the radio
-  if (now - lastFrame < (ledsDirty ? (glassesOn() ? 25 : 5) : FRAME_MS)) return;
-  lastFrame = now - lastFrame > 3 * FRAME_MS ? now : lastFrame + FRAME_MS;
-  if (ledsDirty) lastFrame = now;
+  // 50 fps, new notes straight away; Both mode: 40 fps for every frame (src/frame_pacer.h)
+  if (!framePacer.due(now, ledsDirty, cfg.mode == MODE_BOTH)) return;
   ledsDirty = false;
   bool busy = renderFrame(now, held) || blackout;
   if (busy) lastActivity = now;

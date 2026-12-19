@@ -51,7 +51,8 @@
 #include <WiFi.h>
 #include <esp_wifi.h>
 #include <esp_now.h>
-#include "src/midi_parser.h"   // plain C++ logic, tested on the PC (tests/, tools/build.ps1)
+#include "src/midi_parser.h"
+#include "src/frame_pacer.h"   // plain C++ logic, tested on the PC (tests/, tools/build.ps1)
 
 #define FW_VERSION "1.6"            // NoteFlare v1.6 (shown on the settings page and by "status")
 
@@ -180,22 +181,25 @@ void buildFrame() {
   }
   if (blackout) memset(frame.velocity, 0, sizeof frame.velocity);
   else memcpy(frame.velocity, (const void *)state.velocity, sizeof frame.velocity);
-  frame.effect = effectOverride >= 0 ? effectOverride : cfg.effect;
+  int8_t eo = effectOverride;   // read once: the loop core may reset it to -1 between two reads
+  frame.effect = eo >= 0 ? eo : cfg.effect;
   frame.spread = cfg.spread;
   frame.speed = cfg.speed;
   frame.fadeMs = cfg.fadeMs;
   uint32_t bg = blackout ? 0 : cfg.background;
   frame.background[0] = bg >> 16; frame.background[1] = bg >> 8; frame.background[2] = bg;
   frame.modWheel = cfg.modSparkle && !blackout ? modWheel : 0;
-  frame.beatSeq = beatSeq;
   frame.beatLevel = blackout ? 0 : cfg.beatLevel;
-  frame.beatStrong = beatStrong;
   int lastCh = lastNote >= 0 ? noteChan[lastNote] : 0;
   frame.bendCents = cfg.bendRange ? (int32_t)chanBend[lastCh] * cfg.bendRange * 100 / 8192 : 0;
+  portENTER_CRITICAL(&cueLock);   // the counts and what they count, from the same moment
+  frame.beatSeq = beatSeq;
+  frame.beatStrong = beatStrong;
   if (!blackout) {   // during Blackout the glasses get no new hits
     frame.drumSeq = drumSeq;
-    memcpy(frame.drums, (const void *)drumRing, sizeof frame.drums);
+    for (int i = 0; i < 4; i++) { frame.drums[i][0] = drumRing[i][0]; frame.drums[i][1] = drumRing[i][1]; }
   }
+  portEXIT_CRITICAL(&cueLock);
   for (int i = 0; i < 64; i++) frame.channel[i] = (noteChan[2 * i] & 15) | (noteChan[2 * i + 1] & 15) << 4;
 }
 
