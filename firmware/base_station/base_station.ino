@@ -53,7 +53,8 @@
 #include <esp_now.h>
 #include "src/midi_parser.h"
 #include "src/frame_pacer.h"
-#include "src/radio_health.h"   // plain C++ logic, tested on the PC (tests/, tools/build.ps1)
+#include "src/radio_health.h"
+#include "src/radio_sched.h"
 
 #define FW_VERSION "1.6"            // NoteFlare v1.6 (shown on the settings page and by "status")
 
@@ -68,14 +69,8 @@ const uint8_t  GROUP           = 1;    // must match the glasses; change if two 
 
 // Radio to the glasses (sent from its own task on core 0, so a slow settings-page request can't hold it up).
 // Broadcast: one packet serves every pair of glasses, however many there are, so there are no ACKs.
-// Instead each change goes out three times (now, +3 ms, +8 ms) and the whole state is resent
-// every KEEPALIVE_MS, so a lost packet costs a few ms, not a stuck key.
-const uint32_t KEEPALIVE_MS    = 25;   // resend the state this often even if nothing changed
-const uint32_t MIN_SEND_GAP_MS = 2;    // coalesce fast changes (chords) into one packet
-// While the base is also streaming to a WLED, the radio is shared: send the glasses a little less often
-// (2026-11-30/12-06: ESP-NOW plus 50-65 fps of DDP stopped the Wi-Fi driver every few minutes)
-const uint32_t KEEPALIVE_SHARED_MS = 50, MIN_GAP_SHARED_MS = 6;
-const uint8_t  REPEAT_AFTER_MS[] = {3, 5};   // the repeats of each change: +3 ms, then 5 ms later
+// Instead each change is repeated and the whole state is re-sent regularly; the timing (gap between new
+// frames, repeats, keepalive) is in src/radio_sched.h.
 const bool     FAST_RADIO      = false;  // off: tested 2026-11-20 on core 3.3.7, setting any rate on the base's
                                          // broadcast peer (11g 6M, HT20 MCS0) and the glasses heard nothing at all.
                                          // The base stays at the 1 Mbps default; the glasses' replies use 6M fine.
@@ -222,34 +217,20 @@ void sendFrame() {
 }
 
 void radioTask(void *) {
-  uint32_t lastSend = 0, repeatAt = 0;
-  uint8_t repeatsLeft = 0;
-  const uint8_t REPEATS = sizeof REPEAT_AFTER_MS;
+  nf::RadioScheduler sched;
   for (;;) {
     uint32_t now = millis();
     otaRadioTick(now);   // a glasses update offer, while one is open
     if (glassesOn()) {
-      bool shared = streaming;
-      if (changed && now - lastSend >= (shared ? MIN_GAP_SHARED_MS : MIN_SEND_GAP_MS)) {          // new state: send it, then repeat it
-        changed = false;
+      bool c = __atomic_exchange_n(&changed, false, __ATOMIC_SEQ_CST);   // take it; a change set meanwhile stays
+      nf::RadioScheduler::Action a = sched.tick(now, c, otaServing, streaming);
+      if (c) changed = true;   // not sent yet (inside the gap): put it back
+      if (a == nf::RadioScheduler::SEND_NEW) {
         frame.seq++;
         buildFrame();
         sendFrame();
-        lastSend = now;
-        repeatsLeft = REPEATS;
-        repeatAt = now + REPEAT_AFTER_MS[0];
-      } else if (repeatsLeft && otaServing) {
-        repeatsLeft = 0;                                             // no repeats during an update download
-      } else if (repeatsLeft && (int32_t)(now - repeatAt) >= 0) {   // same frame again (same seq)
-        sendFrame();
-        lastSend = now;
-        repeatsLeft--;
-        if (repeatsLeft) repeatAt = now + REPEAT_AFTER_MS[REPEATS - repeatsLeft];
-      } else if (now - lastSend >= (otaServing ? 200 : shared ? KEEPALIVE_SHARED_MS : KEEPALIVE_MS)) {   // refresh
-        frame.seq++;
-        buildFrame();
-        sendFrame();
-        lastSend = now;
+      } else if (a == nf::RadioScheduler::RESEND) {
+        sendFrame();   // same frame, same seq
       }
     }
     // Sends failing for 1.5 s: try bringing ESP-NOW back up once before the watchdog restarts the base
