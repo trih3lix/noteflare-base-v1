@@ -67,13 +67,33 @@ With arduino-cli the FQBN is:
 esp32:esp32:esp32s3:USBMode=default,CDCOnBoot=default,UploadMode=cdc,FlashSize=4M,PSRAM=disabled,PartitionScheme=min_spiffs
 ```
 
-For the first upload only: hold BOOT, tap RESET, release BOOT, then upload. After that the
+For the first upload only: hold BOOT, tap RESET, release BOOT, upload, then tap RESET. After that the
 board resets itself for each upload, and [tools/ota_push.ps1](tools/ota_push.ps1) can build
 and send new firmware over Wi-Fi.
 
 Since v1.7, updates over Wi-Fi (base and glasses firmware) need a settings PIN of 4 to 8 digits. Set the
 first one from a phone on the base's setup hotspot (`NoteFlare-XXXX`; hold BOOT 3 s to start it), or over
 USB serial with `set pin 1234`. Then `.\tools\ota_push.ps1 -Pin 1234`.
+
+### Nothing lights up?
+
+With default settings, the status LED on the board shows the mode colour (magenta) for about 1 s at power-up,
+then blinks cyan briefly every 3 s while the setup hotspot is on. Between blinks it's dark. If you don't see that:
+
+1. **Tap RESET.** After the first upload with BOOT and RESET, the firmware doesn't start until you do.
+2. **Look for the `NoteFlare-XXXX` Wi-Fi hotspot on your phone.** If it shows up, the firmware is running,
+   so check the LED: go to step 3. If it doesn't, go to step 4. (A base set to join your home Wi-Fi
+   doesn't show the hotspot while it's connected.)
+3. **Check the LED pin.** `STATUS_LED_PIN` near the top of
+   [base_station.ino](firmware/base_station/base_station.ino) is 21, for the Waveshare ESP32-S3-Zero. Most
+   ESP32-S3 Super Minis use 48. Change it to match your board and upload again. If you see the mode colour at
+   power-up but no blinks, the pin is right: check that the status LED setting is `all` (`set status_led all`
+   over USB serial).
+4. **Check the board and the Arduino settings.** An **ESP32-S3** is required. Set USB Mode to USB-OTG (TinyUSB),
+   which USB MIDI needs, and USB CDC On Boot to Disabled (the sketch won't compile with it on). Set the rest as
+   listed above, then upload again with the BOOT and RESET steps, and tap RESET at the end.
+
+A solid red LED is a different problem: the radio didn't start.
 
 ## Tools
 
